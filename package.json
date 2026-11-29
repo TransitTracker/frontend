@@ -51,7 +51,7 @@
     "postcss": "^8.5.30",
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "pusher-js": "^7.6.0",
+    "pusher-js": "^8.6.0",
     "sass": "1.32.13",
     "sass-loader": "^10.5.2",
     "tailwindcss": "^4.3.3",
