@@ -15,7 +15,7 @@
           class="tw:h-3.5 tw:w-3.5"
         />
         <span>
-          {{ showTripDetails ? $t('hideDetails') : $t('showDetails') }}
+          {{ showTripDetails ? t('hideDetails') : t('showDetails') }}
         </span>
       </button>
     </div>
@@ -34,8 +34,8 @@
       <span>
         {{
           showEarlier
-            ? $t('hideEarlierTrips')
-            : $tc('showEarlierTrips', earlierCount, { count: earlierCount })
+            ? t('hideEarlierTrips')
+            : t('showEarlierTrips', { count: earlierCount }, earlierCount)
         }}
       </span>
     </button>
@@ -73,8 +73,8 @@
       <span>
         {{
           showLater
-            ? $t('hideLaterTrips')
-            : $tc('showLaterTrips', laterCount, { count: laterCount })
+            ? t('hideLaterTrips')
+            : t('showLaterTrips', { count: laterCount }, laterCount)
         }}
       </span>
     </button>
@@ -97,6 +97,8 @@ import {
   mdiEyeOutline,
   mdiIdentifier,
 } from '@mdi/js'
+import { useAgenciesStore } from '~/stores/agencies'
+import { useVehiclesStore } from '~/stores/vehicles'
 
 export default {
   props: {
@@ -113,6 +115,10 @@ export default {
       default: true,
     },
   },
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    return { t }
+  },
   data: () => ({
     relatedTrips: [], // Full list of related trips for the current block stored in memory
     isTripsLoaded: false, // Stores the vehicle.id for which trips were loaded to avoid redundant network requests
@@ -128,10 +134,10 @@ export default {
   }),
   computed: {
     agency() {
-      return this.$store.state.agencies.selection
+      return useAgenciesStore().selection
     },
     vehicle() {
-      return this.$store.state.vehicles.selection
+      return useVehiclesStore().selection
     },
     currentTripId() {
       return this.vehicle?.properties?.trip?.id
@@ -252,7 +258,7 @@ export default {
         if (this.vehicle?.id !== requestedId) return
         this.relatedTrips = data.data
         this.isTripsLoaded = requestedId
-      } catch (error) {
+      } catch {
         if (this.vehicle?.id === requestedId) this.relatedTrips = []
       } finally {
         if (this.vehicle?.id === requestedId) this.isLoading = false

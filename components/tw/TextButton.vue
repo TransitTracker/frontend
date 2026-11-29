@@ -7,7 +7,7 @@
       withIcon ? 'tw:gap-2 tw:pl-3 tw:pr-4' : 'tw:px-3',
       tag === 'a' && 'tw:inline-flex! tw:no-underline',
     ]"
-    @click="$emit('click')"
+    @click="$emit('click', $event)"
   >
     <div
       class="tw:absolute tw:inset-0 tw:h-full tw:w-full tw:rounded-full tw:bg-transparent tw:transition-colors tw:duration-200"
@@ -36,6 +36,7 @@ export default {
       default: 'button',
     },
   },
+  emits: ['click'],
   computed: {
     buttonClasses() {
       switch (this.color) {

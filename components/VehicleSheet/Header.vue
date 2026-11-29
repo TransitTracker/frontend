@@ -4,12 +4,12 @@
       v-if="warning"
       class="tw:-mx-4! tw:-mt-2! tw:mb-2! tw:bg-error-90 tw:px-4 tw:pb-2 tw:pt-2 tw:font-medium tw:text-error-10 tw:dark:bg-error-30 tw:dark:text-error-90 tw:md:-mt-4! tw:md:pt-4"
     >
-      {{ $t(warning) }}
+      {{ t(warning) }}
     </div>
     <div
       class="tw:flex tw:h-16 tw:items-center tw:gap-x-4 tw:md:h-auto tw:md:gap-x-6"
     >
-      <VehicleAvatar />
+      <VehicleSheetVehicleAvatar />
       <div class="tw:ml-2 tw:grow tw:md:ml-0">
         <h2
           class="tw:break-all tw:text-2xl tw:leading-8 tw:xl:text-4xl tw:xl:leading-11"
@@ -59,6 +59,9 @@
 
 <script>
 import { mdiTooltipEdit } from '@mdi/js'
+import { useAgenciesStore } from '~/stores/agencies'
+import { useSettingsStore } from '~/stores/settings'
+import { useVehiclesStore } from '~/stores/vehicles'
 
 export default {
   props: {
@@ -67,18 +70,22 @@ export default {
       required: true,
     },
   },
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    return { t }
+  },
   data: () => ({
     mdiTooltipEdit,
   }),
   computed: {
     adminMode() {
-      return this.$store.state.settings.adminMode
+      return useSettingsStore().adminMode
     },
     agency() {
-      return this.$store.state.agencies.selection ?? {}
+      return useAgenciesStore().selection ?? {}
     },
     warning() {
-      return this.$store.state.vehicles.warning
+      return useVehiclesStore().warning
     },
   },
 }

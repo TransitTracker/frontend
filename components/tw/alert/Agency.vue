@@ -29,6 +29,10 @@
 
 <script>
 import { mdiPlusCircle, mdiCheck } from '@mdi/js'
+import { useAgenciesStore } from '~/stores/agencies'
+import { useRegionsStore } from '~/stores/regions'
+import { useSettingsStore } from '~/stores/settings'
+
 export default {
   props: {
     agencySlug: {
@@ -42,20 +46,21 @@ export default {
   }),
   computed: {
     hiddenAgencies() {
-      return this.$store.state.settings.hiddenAgencies
+      return useSettingsStore().hiddenAgencies
     },
     agency() {
-      return this.$store.state.agencies.data[this.agencySlug]
+      return useAgenciesStore().data[this.agencySlug]
     },
     regions() {
+      const regionsData = useRegionsStore().data
       return this.agency.regions
-        .map((regionSlug) => this.$store.state.regions.data[regionSlug].name)
+        .map((regionSlug) => regionsData[regionSlug]?.name)
         .join(' • ')
     },
   },
   methods: {
     toggleAgency() {
-      this.$store.dispatch('settings/toggleAgency', this.agency)
+      useSettingsStore().toggleAgency(this.agency)
     },
   },
 }

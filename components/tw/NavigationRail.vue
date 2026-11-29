@@ -7,7 +7,7 @@
     >
       <NuxtLink
         class="tw:group tw:relative tw:-m-2 tw:my-auto tw:h-14 tw:p-2 tw:text-primary-40! tw:no-underline tw:focus:outline-hidden tw:dark:text-white!"
-        :to="localePath('/')"
+        :to="$localePath('/')"
       >
         <div
           class="tw:absolute tw:inset-0 tw:h-full tw:w-full tw:rounded-full tw:bg-transparent tw:transition-colors tw:group-hover:bg-white/8 tw:group-focus:bg-white/12 tw:dark:group-hover:bg-primary-20/8 tw:dark:group-focus:bg-primary-20/12"
@@ -24,28 +24,28 @@
       </NuxtLink>
 
       <TwNavigationBarButton
-        :to="localePath(`/regions/${region}/`)"
+        :to="$localePath(`/regions/${region}/`)"
         :icon="mdiInformationOutline"
         :active-icon="mdiInformation"
       >
         {{ $t('app.tabInfo') }}
       </TwNavigationBarButton>
       <TwNavigationBarButton
-        :to="localePath(`/regions/${region}/map`)"
+        :to="$localePath(`/regions/${region}/map`)"
         :icon="mdiMapOutline"
         :active-icon="mdiMap"
       >
         {{ $t('app.tabMap') }}
       </TwNavigationBarButton>
       <TwNavigationBarButton
-        :to="localePath(`/regions/${region}/table`)"
+        :to="$localePath(`/regions/${region}/table`)"
         :icon="msTableOutline"
         :active-icon="msTable"
       >
         {{ $t('app.tabTable') }}
       </TwNavigationBarButton>
       <TwNavigationBarButton
-        :to="localePath(`/regions/${region}/download`)"
+        :to="$localePath(`/regions/${region}/download`)"
         :icon="mdiDownloadOutline"
         :active-icon="mdiDownload"
       >
@@ -54,7 +54,7 @@
       <div class="tw:grow"></div>
       <TwNavigationBarButton
         v-if="adminMode"
-        :to="localePath('/admin')"
+        :to="$localePath('/admin')"
         :icon="mdiTools"
       >
         admin
@@ -104,6 +104,10 @@ import {
   mdiCog,
   mdiTools,
 } from '@mdi/js'
+import { useAppStore } from '~/stores/app'
+import { useAlertsStore } from '~/stores/alerts'
+import { useSettingsStore } from '~/stores/settings'
+
 export default {
   data: () => ({
     mdiInformationOutline,
@@ -123,18 +127,16 @@ export default {
   }),
   computed: {
     region() {
-      return (
-        this.$route.params.region || this.$store.state.settings.currentRegion
-      )
+      return this.$route.params.region || useSettingsStore().currentRegion
     },
     dataIsLoaded() {
-      return this.$store.state.app.dataIsLoaded
+      return useAppStore().dataIsLoaded
     },
     adminMode() {
-      return this.$store.state.settings.adminMode
+      return useSettingsStore().adminMode
     },
     unreadAlertsCount() {
-      const count = this.$store.getters['alerts/unreadAlertsCount']
+      const count = useAlertsStore().unreadAlertsCount
       if (count >= 10) {
         return '9+'
       }
@@ -143,19 +145,13 @@ export default {
   },
   methods: {
     openAlerts() {
-      this.$store.commit('app/set', { key: 'alertsView', value: 'index' })
+      useAppStore().set('alertsView', 'index')
     },
     openRegionSwitcher() {
-      this.$store.commit('app/set', {
-        key: 'regionSwitcherVisible',
-        value: true,
-      })
+      useAppStore().set('regionSwitcherVisible', true)
     },
     openSettings(view = 'index') {
-      this.$store.commit('app/set', {
-        key: 'settingsView',
-        value: view,
-      })
+      useAppStore().set('settingsView', view)
     },
   },
 }

@@ -1,3 +1,14 @@
+<script setup>
+definePageMeta({
+  middleware: 'load-data',
+})
+
+const { t } = useI18n({ useScope: 'local' })
+useHead(() => ({
+  title: t('title'),
+}))
+</script>
+
 <template>
   <div
     class="tw:flex tw:min-h-screen tw:flex-col tw:bg-neutral-99 tw:dark:bg-neutral-10"
@@ -6,29 +17,27 @@
       <h1
         class="tw:font-heading tw:text-3xl tw:leading-9 tw:md:text-5xl tw:lg:text-6xl tw:md:leading-14 tw:lg:leading-16"
       >
-        {{ $t('title') }}
+        {{ t('title') }}
       </h1>
       <div class="tw:prose tw:prose-sm tw:dark:prose-invert tw:md:prose-base">
         <p class="tw:mb-2! tw:mt-3 tw:md:mt-4">
-          {{ $t('description') }}
+          {{ t('description') }}
         </p>
-        <b>{{ $t('notice') }}</b>
+        <b>{{ t('notice') }}</b>
         <ul>
           <li>
-            {{ $t('noticeLicense') }}
+            {{ t('noticeLicense') }}
           </li>
           <li>
-            {{ $t('noticeAccuracy') }}
+            {{ t('noticeAccuracy') }}
           </li>
         </ul>
       </div>
       <div class="tw:mt-6 tw:overflow-x-hidden tw:md:mt-8">
         <Transition
-          :enter-class="transitionEnterClass"
           :enter-from-class="transitionEnterClass"
           enter-to-class="tw:translate-x-0 tw:opacity-1"
           enter-active-class="tw:transition tw:duration-300 tw:ease-standard-effects-slow"
-          leave-class="tw:translate-x-0 tw:opacity-1"
           leave-from-class="tw:translate-x-0 tw:opacity-1"
           leave-active-class="tw:transition tw:duration-300 tw:ease-standard-effects-slow"
           :leave-to-class="transitionLeaveToClass"
@@ -38,24 +47,24 @@
             <h2
               class="tw:text-2xl tw:font-medium tw:leading-8 tw:md:text-[2rem] tw:md:leading-10"
             >
-              {{ $t('step0Title') }}
+              {{ t('step0Title') }}
             </h2>
             <div
               class="tw:mt-4 tw:flex tw:flex-col tw:gap-3 tw:sm:flex-row tw:sm:flex-wrap tw:sm:gap-4"
             >
               <TwChoiceCard
-                :title="$t('allAgencies')"
+                :title="t('allAgencies')"
                 :icon="mdiBusMultiple"
                 @click="selectAllAgency"
               >
-                {{ $t('allAgenciesDesc') }}
+                {{ t('allAgenciesDesc') }}
               </TwChoiceCard>
               <TwChoiceCard
-                :title="$t('oneAgency')"
+                :title="t('oneAgency')"
                 :icon="mdiBus"
                 @click="step = 1"
               >
-                {{ $t('oneAgencyDesc') }}
+                {{ t('oneAgencyDesc') }}
               </TwChoiceCard>
             </div>
           </section>
@@ -67,7 +76,7 @@
               <h2
                 class="tw:text-2xl tw:font-medium tw:leading-8 tw:md:text-[2rem] tw:md:leading-10"
               >
-                {{ $t('selectAgency') }}
+                {{ t('selectAgency') }}
               </h2>
             </div>
             <div
@@ -103,7 +112,7 @@
                       v-if="agency.isArchived"
                       class="tw:mb-0! tw:text-2xs tw:font-normal tw:italic tw:sm:text-xs"
                     >
-                      {{ $t('archived') }}
+                      {{ t('archived') }}
                     </p>
                     <div
                       class="tw:absolute tw:inset-y-0 tw:-right-4 tw:h-full tw:w-8 tw:skew-x-18 tw:md:w-10"
@@ -124,25 +133,25 @@
               <h2
                 class="tw:text-2xl tw:font-medium tw:leading-8 tw:md:text-[2rem] tw:md:leading-10"
               >
-                {{ $t('selectPeriod') }}
+                {{ t('selectPeriod') }}
               </h2>
             </div>
             <div
               class="tw:mt-4 tw:flex tw:flex-col tw:gap-3 tw:sm:flex-row tw:sm:flex-wrap tw:sm:gap-4"
             >
               <TwChoiceCard
-                :title="$t('currentlyActive')"
+                :title="t('currentlyActive')"
                 :icon="mdiMotionPlayOutline"
                 @click="startDownload('active')"
               >
-                {{ $t('currentlyActiveDesc') }}
+                {{ t('currentlyActiveDesc') }}
               </TwChoiceCard>
               <TwChoiceCard
-                :title="$t('historicalData')"
+                :title="t('historicalData')"
                 :icon="mdiHistory"
                 @click="startDownload('history')"
               >
-                {{ $t('historicalDataDesc') }}
+                {{ t('historicalDataDesc') }}
               </TwChoiceCard>
             </div>
           </section>
@@ -150,12 +159,12 @@
             <h2
               class="tw:text-2xl tw:font-medium tw:leading-8 tw:md:text-[2rem] tw:md:leading-10"
             >
-              {{ $t('preparingData') }}
+              {{ t('preparingData') }}
             </h2>
             <p
               class="tw:mt-2 tw:text-sm tw:leading-5 tw:text-neutral-variant-30 tw:dark:text-neutral-variant-80 tw:md:text-base"
             >
-              {{ $t('automaticDownload') }}
+              {{ t('automaticDownload') }}
               <br />
               <span
                 class="tw:font-medium tw:text-neutral-10 tw:dark:text-neutral-90"
@@ -177,14 +186,14 @@
             <h2
               class="tw:text-center tw:text-2xl tw:font-medium tw:leading-8 tw:md:text-[2rem] tw:md:leading-10"
             >
-              {{ $t('downloadComplete') }}
+              {{ t('downloadComplete') }}
             </h2>
             <TwIcon
               :path="mdiCheckCircle"
               class="tw:h-14! tw:w-14! tw:text-primary-40 tw:dark:text-primary-80 tw:md:h-20! tw:md:w-20!"
             />
             <TwFilledButton @click="startNewDownload">
-              {{ $t('startNewDownload') }}
+              {{ t('startNewDownload') }}
             </TwFilledButton>
           </section>
         </Transition>
@@ -198,21 +207,21 @@
         <h2
           class="tw:text-base tw:font-medium tw:leading-6 tw:md:text-[1.375rem] tw:md:font-normal tw:md:leading-7"
         >
-          {{ $t('selection') }}
+          {{ t('selection') }}
         </h2>
         <div class="tw:grid tw:grid-cols-2 tw:gap-3 tw:md:gap-6">
           <div v-if="selectedAgency.slug" class="tw:mt-3 tw:md:mt-4">
             <b
               class="tw:block tw:text-2xs tw:font-medium tw:leading-4 tw:tracking-normal tw:text-neutral-variant-30 tw:dark:text-neutral-variant-70 tw:sm:text-xs"
             >
-              {{ $t('agency') }}
+              {{ t('agency') }}
             </b>
             <span
               class="tw:mt-0.5 tw:block tw:text-sm tw:font-medium tw:leading-5 tw:md:text-base"
             >
               {{
                 selectedAgency.slug === 'all'
-                  ? $t('allAgencies')
+                  ? t('allAgencies')
                   : selectedAgency.name
               }}
             </span>
@@ -221,15 +230,13 @@
             <b
               class="tw:block tw:text-2xs tw:font-medium tw:leading-4 tw:tracking-normal tw:text-neutral-variant-30 tw:dark:text-neutral-variant-70 tw:sm:text-xs"
             >
-              {{ $t('period') }}
+              {{ t('period') }}
             </b>
             <span
               class="tw:mt-0.5 tw:block tw:text-sm tw:font-medium tw:leading-5 tw:md:text-base"
             >
               {{
-                period === 'active'
-                  ? $t('currentlyActive')
-                  : $t('historicalData')
+                period === 'active' ? t('currentlyActive') : t('historicalData')
               }}
             </span>
           </div>
@@ -250,10 +257,12 @@ import {
   mdiRestart,
   mdiCheckCircle,
 } from '@mdi/js'
+import { useRegionsStore } from '~/stores/regions'
+import { useSettingsStore } from '~/stores/settings'
+import { useVehiclesStore } from '~/stores/vehicles'
 
 export default {
   name: 'Download',
-  middleware: 'loadData',
   data: () => ({
     direction: 'forward',
     selectedAgency: { slug: null },
@@ -271,20 +280,15 @@ export default {
     mdiRestart,
     mdiCheckCircle,
   }),
-  head() {
-    return {
-      title: this.$t('title'),
-    }
-  },
   computed: {
     currentRegion() {
-      return this.$store.state.settings.currentRegion
+      return useSettingsStore().currentRegion
     },
     regions() {
-      return this.$store.state.regions.data
+      return useRegionsStore().data
     },
     vehicles() {
-      return this.$store.state.vehicles.features
+      return useVehiclesStore().features
     },
     downloadFilename() {
       const now = new Date()

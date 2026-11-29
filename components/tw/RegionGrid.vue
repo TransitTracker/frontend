@@ -2,7 +2,7 @@
   <div
     class="tw:grid tw:grid-cols-2 tw:gap-2 tw:py-2 tw:md:-mr-6 tw:md:flex tw:md:pr-6"
     :aria-busy="loading"
-    :aria-label="loading ? $t('loading') : undefined"
+    :aria-label="loading ? t('loading') : undefined"
     :class="[
       size === 'md'
         ? 'tw:md:flex-wrap'
@@ -73,7 +73,7 @@ export default {
     },
     hideCurrentRegion: {
       type: Boolean,
-      require: false,
+      required: false,
       default: false,
     },
     size: {
@@ -86,6 +86,10 @@ export default {
       default: '/map',
       validator: (val) => ['/', '/map', '/table', '/download'].includes(val),
     },
+  },
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    return { t }
   },
   computed: {
     regionsToShow() {

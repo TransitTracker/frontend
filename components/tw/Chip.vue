@@ -7,7 +7,7 @@
     <div
       class="tw:absolute tw:inset-0 tw:h-full tw:w-full tw:rounded-lg tw:bg-transparent tw:transition-colors tw:group-hover:bg-primary-30/8 tw:group-focus:bg-primary-30/10 tw:dark:group-hover:bg-primary-90/8 tw:dark:group-focus:bg-primary-90/10"
     ></div>
-    <TwIcon :path="icon" v-if="icon" class="tw:h-4.5! tw:w-4.5!" />
+    <TwIcon v-if="icon" :path="icon" class="tw:h-4.5! tw:w-4.5!" />
     <span
       class="tw:text-sm tw:font-medium tw:text-neutral-variant-30 tw:dark:text-neutral-variant-80"
     >

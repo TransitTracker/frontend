@@ -122,6 +122,7 @@
 
 <script>
 import { carriageCategory } from '~/utils/enums'
+import { useCarriageTypesStore } from '~/stores/carriageTypes'
 
 export default {
   props: {
@@ -143,7 +144,7 @@ export default {
       return carriageCategory[this.carriageType?.category]?.key
     },
     carriageType() {
-      return this.$store.state.carriageTypes.data[this.carriage.type] ?? {}
+      return useCarriageTypesStore().data[this.carriage.type] ?? {}
     },
   },
 }

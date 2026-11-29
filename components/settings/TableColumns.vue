@@ -5,74 +5,79 @@
     >
       <div class="tw:flex tw:items-center tw:gap-2">
         <TwIcon :path="mdiInformationOutline" />
-        <b>{{ $t('emptyColumnsTitle') }}</b>
+        <b>{{ t('emptyColumnsTitle') }}</b>
       </div>
-      {{ $t('emptyColumns') }}
+      {{ t('emptyColumns') }}
     </div>
     <h3 class="tw:mt-4 tw:text-xs tw:font-medium tw:leading-4">
-      {{ $t('visible') }}
+      {{ t('visible') }}
     </h3>
     <draggable
       v-model="visibleColumns"
       group="tableColumns"
       draggable=".tableColumns"
+      :item-key="(el) => el"
       class="tw:mt-2 tw:space-y-2"
     >
-      <div
-        v-for="column in visibleColumns"
-        :key="column"
-        class="tableColumns tw:flex tw:h-8 tw:items-center tw:gap-x-2 tw:rounded-lg tw:bg-neutral-variant-90 tw:pl-2 tw:pr-4 tw:text-sm tw:text-neutral-variant-30 tw:dark:bg-neutral-variant-30 tw:dark:text-neutral-variant-80"
-      >
-        <TwIcon :path="mdiReorderHorizontal" class="tw:h-4.5! tw:w-4.5!" />
-        <span>{{ getLabel(column) }}</span>
-      </div>
-      <div
-        v-if="!visibleColumns.length"
-        class="tw:flex tw:items-center tw:justify-center tw:rounded-xl tw:border tw:border-dashed tw:border-neutral-variant-50 tw:px-4 tw:py-4 tw:dark:border-neutral-variant-60"
-      >
-        {{ $t('dropHereVisible') }}
-      </div>
+      <template #item="{ element: column }">
+        <div
+          class="tableColumns tw:flex tw:h-8 tw:items-center tw:gap-x-2 tw:rounded-lg tw:bg-neutral-variant-90 tw:pl-2 tw:pr-4 tw:text-sm tw:text-neutral-variant-30 tw:dark:bg-neutral-variant-30 tw:dark:text-neutral-variant-80"
+        >
+          <TwIcon :path="mdiReorderHorizontal" class="tw:h-4.5! tw:w-4.5!" />
+          <span>{{ getLabel(column) }}</span>
+        </div>
+      </template>
+      <template #footer>
+        <div
+          v-if="!visibleColumns.length"
+          class="tw:flex tw:items-center tw:justify-center tw:rounded-xl tw:border tw:border-dashed tw:border-neutral-variant-50 tw:px-4 tw:py-4 tw:dark:border-neutral-variant-60"
+        >
+          {{ t('dropHereVisible') }}
+        </div>
+      </template>
     </draggable>
     <div class="tw:mt-2 tw:flex tw:flex-wrap tw:gap-2">
       <TwChip
-        :icon="mdiTableColumnPlusAfter"
         v-if="visibleColumns.length !== availableColumns.length"
-        @click.native="addAll"
+        :icon="mdiTableColumnPlusAfter"
+        @click="addAll"
       >
-        {{ $t('addAll') }}
+        {{ t('addAll') }}
       </TwChip>
       <TwChip
-        :icon="mdiTableRefresh"
         v-if="!isCurrentlyDefault"
-        @click.native="resetToDefault"
+        :icon="mdiTableRefresh"
+        @click="resetToDefault"
       >
-        {{ $t('resetToDefault') }}
+        {{ t('resetToDefault') }}
       </TwChip>
     </div>
     <h3 class="tw:mt-4 tw:text-xs tw:font-medium tw:leading-4">
-      {{ $t('hidden') }}
+      {{ t('hidden') }}
     </h3>
     <draggable
       v-model="hiddenColumns"
       group="tableColumns"
       class="tw:mt-2 tw:space-y-2"
       draggable=".tableColumns"
+      :item-key="(el) => el"
     >
-      <div
-        v-for="column in hiddenColumns"
-        :key="column"
-        class="tableColumns tw:flex tw:h-8 tw:items-center tw:gap-x-2 tw:rounded-lg tw:bg-neutral-variant-90 tw:pl-2 tw:pr-4 tw:text-sm tw:text-neutral-variant-30 tw:dark:bg-neutral-variant-30 tw:dark:text-neutral-variant-80"
-      >
-        <TwIcon :path="mdiReorderHorizontal" class="tw:h-4.5! tw:w-4.5!" />
-        <span>{{ getLabel(column) }}</span>
-      </div>
-      <div
-        v-if="!hiddenColumns.length"
-        slot="header"
-        class="tw:flex tw:items-center tw:justify-center tw:rounded-xl tw:border tw:border-dashed tw:border-neutral-variant-50 tw:px-4 tw:py-4 tw:dark:border-neutral-variant-60"
-      >
-        {{ $t('dropHereHidden') }}
-      </div>
+      <template #item="{ element: column }">
+        <div
+          class="tableColumns tw:flex tw:h-8 tw:items-center tw:gap-x-2 tw:rounded-lg tw:bg-neutral-variant-90 tw:pl-2 tw:pr-4 tw:text-sm tw:text-neutral-variant-30 tw:dark:bg-neutral-variant-30 tw:dark:text-neutral-variant-80"
+        >
+          <TwIcon :path="mdiReorderHorizontal" class="tw:h-4.5! tw:w-4.5!" />
+          <span>{{ getLabel(column) }}</span>
+        </div>
+      </template>
+      <template #header>
+        <div
+          v-if="!hiddenColumns.length"
+          class="tw:flex tw:items-center tw:justify-center tw:rounded-xl tw:border tw:border-dashed tw:border-neutral-variant-50 tw:px-4 tw:py-4 tw:dark:border-neutral-variant-60"
+        >
+          {{ t('dropHereHidden') }}
+        </div>
+      </template>
     </draggable>
   </div>
 </template>
@@ -87,10 +92,15 @@ import {
   mdiInformationOutline,
 } from '@mdi/js'
 import { FIELDS_DEFINITIONS, DEFAULT_TABLE_COLUMNS } from '~/utils/fields'
+import { useSettingsStore } from '~/stores/settings'
 
 export default {
   components: {
     draggable,
+  },
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    return { t }
   },
   data: () => ({
     mdiReorderHorizontal,
@@ -100,30 +110,25 @@ export default {
   }),
   computed: {
     availableColumns() {
-      return this.$store.getters['settings/availableTableColumns']
+      return useSettingsStore().availableTableColumns
     },
     visibleColumns: {
       get() {
-        return this.$store.getters['settings/visibleTableColumns']
+        return useSettingsStore().visibleTableColumns
       },
       set(value) {
-        this.$store.commit('settings/set', {
-          setting: 'selectedTableColumns',
-          value,
-        })
+        useSettingsStore().set('selectedTableColumns', value)
       },
     },
     hiddenColumns: {
       get() {
-        return this.$store.getters['settings/hiddenTableColumns']
+        return useSettingsStore().hiddenTableColumns
       },
       set(value) {
-        this.$store.commit('settings/set', {
-          setting: 'selectedTableColumns',
-          value: this.availableColumns.filter(
-            (column) => !value.includes(column),
-          ),
-        })
+        useSettingsStore().set(
+          'selectedTableColumns',
+          this.availableColumns.filter((column) => !value.includes(column)),
+        )
       },
     },
     isCurrentlyDefault() {
@@ -137,19 +142,17 @@ export default {
   },
   methods: {
     addAll() {
-      this.$store.commit('settings/set', {
-        setting: 'selectedTableColumns',
-        value: [...this.visibleColumns, ...this.hiddenColumns],
-      })
+      useSettingsStore().set('selectedTableColumns', [
+        ...this.visibleColumns,
+        ...this.hiddenColumns,
+      ])
     },
     getLabel(column) {
-      return this.$t(FIELDS_DEFINITIONS[column]?.value)
+      const key = FIELDS_DEFINITIONS[column]?.value
+      return key ? this.t(key) : column
     },
     resetToDefault() {
-      this.$store.commit('settings/set', {
-        setting: 'selectedTableColumns',
-        value: DEFAULT_TABLE_COLUMNS,
-      })
+      useSettingsStore().set('selectedTableColumns', [...DEFAULT_TABLE_COLUMNS])
     },
   },
 }
@@ -174,7 +177,6 @@ export default {
       "resetToDefault": "Reset to default values"
     },
     "fr": {
-
       "emptyColumnsTitle": "Colonnes vides",
       "emptyColumns": "Chaque agence fournit des données différentes, ce qui peut rendre certaines colonnes vides. Transit Tracker s’efforce de récupérer le maximum d’informations disponibles, tant que celles-ci sont fournies par l’agence.",
       "visible": "Visible",

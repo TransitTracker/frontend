@@ -1,15 +1,15 @@
 <template>
   <transition
     enter-active-class=""
-    enter-class="tw:*:-translate-x-full tw:!bg-transparent"
+    enter-from-class="tw:*:-translate-x-full tw:!bg-transparent"
     enter-to-class="tw:*:translate-x-0"
     leave-active-class=""
-    leave-class="tw:*:translate-x-0"
+    leave-from-class="tw:*:translate-x-0"
     leave-to-class="tw:*:-translate-x-full tw:!bg-transparent"
   >
     <div
-      class="tw:fixed tw:inset-0 tw:z-20 tw:h-screen tw:w-screen tw:bg-neutral-variant-20/32 tw:transition-colors tw:duration-300 tw:ease-standard-effects-slow"
       v-if="isActive"
+      class="tw:fixed tw:inset-0 tw:z-20 tw:h-screen tw:w-screen tw:bg-neutral-variant-20/32 tw:transition-colors tw:duration-300 tw:ease-standard-effects-slow"
     >
       <section
         class="tw:fixed tw:inset-x-0 tw:inset-y-0 tw:z-20 tw:h-full tw:flex tw:flex-col tw:overflow-hidden tw:bg-neutral-96 tw:transition-transform tw:duration-500 tw:ease-standard-spatial tw:dark:bg-neutral-10 tw:md:left-20 tw:md:w-1/2 tw:md:max-w-100 tw:md:rounded-r-2xl tw:md:shadow-lg"
@@ -32,8 +32,8 @@
           :class="[scrollbarStableGutter && 'tw:scrollbar-gutter-stable']"
         >
           <div
-            class="tw:flex tw:w-full tw:items-center tw:justify-center tw:pt-20"
             v-if="isLoading"
+            class="tw:flex tw:w-full tw:items-center tw:justify-center tw:pt-20"
           >
             <TwIcon
               :path="mdiLoading"
@@ -76,6 +76,7 @@ export default {
       default: true,
     },
   },
+  emits: ['back', 'close'],
   data: () => ({
     mdiArrowLeft,
     mdiClose,

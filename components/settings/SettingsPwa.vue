@@ -1,11 +1,11 @@
 <template>
   <div
-    class="tw:rounded-xl tw:bg-neutral-90 tw:p-4 tw:dark:bg-neutral-22"
     v-if="canInstall"
+    class="tw:rounded-xl tw:bg-neutral-90 tw:p-4 tw:dark:bg-neutral-22"
   >
-    <h3 class="tw:font-medium">{{ $t('title') }}</h3>
+    <h3 class="tw:font-medium">{{ t('title') }}</h3>
     <p class="tw:mb-0! tw:text-sm">
-      {{ $t('description') }}
+      {{ t('description') }}
     </p>
     <TwFilledButton
       class="tw:mt-4"
@@ -31,9 +31,9 @@
       {{
         installOutcome
           ? installOutcome === 'accepted'
-            ? $t('success')
-            : $t('fail')
-          : $t('install')
+            ? t('success')
+            : t('fail')
+          : t('install')
       }}
     </TwFilledButton>
   </div>
@@ -41,8 +41,13 @@
 
 <script>
 import { mdiClose, mdiPlusCircleOutline, mdiCheck } from '@mdi/js'
+import { useAppStore } from '~/stores/app'
 
 export default {
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    return { t }
+  },
   data: () => ({
     mdiClose,
     mdiPlusCircleOutline,
@@ -50,15 +55,15 @@ export default {
   }),
   computed: {
     canInstall() {
-      return this.$store.state.app.canInstall
+      return useAppStore().canInstall
     },
     installOutcome() {
-      return this.$store.state.app.installOutcome
+      return useAppStore().installOutcome
     },
   },
   methods: {
     promptInstaller() {
-      this.$store.dispatch('app/promptInstaller')
+      useAppStore().promptInstaller()
     },
   },
 }

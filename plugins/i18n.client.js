@@ -1,8 +1,12 @@
-export default function ({ app, store }) {
-  app.i18n.onBeforeLanguageSwitch = (oldLocale, newLocale, initialSetup) => {
-    // If first load and language is defined, continue (the middleware will set the correct language)
-    if (initialSetup && store.state.settings.lang) return
+import { useSettingsStore } from '~/stores/settings'
 
-    store.commit('settings/set', { setting: 'lang', value: newLocale })
-  }
-}
+export default defineNuxtPlugin((nuxtApp) => {
+  nuxtApp.hook('i18n:beforeLocaleSwitch', ({ newLocale, initialSetup }) => {
+    const settingsStore = useSettingsStore(nuxtApp.$pinia)
+
+    // If first load and language is defined, continue (the layout will set the correct language)
+    if (initialSetup && settingsStore.lang) return
+
+    settingsStore.set('lang', newLocale)
+  })
+})

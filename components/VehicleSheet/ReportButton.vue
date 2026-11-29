@@ -1,12 +1,13 @@
 <template>
   <TwTextButton with-icon tag="a" :href="url" class="tw:-ml-3" target="_blank">
     <TwIcon :path="mdiCommentAlertOutline" />
-    {{ $t('report') }}
+    {{ t('report') }}
   </TwTextButton>
 </template>
 
 <script>
 import { mdiCommentAlertOutline } from '@mdi/js'
+import { useVehiclesStore } from '~/stores/vehicles'
 
 export default {
   props: {
@@ -16,20 +17,24 @@ export default {
       default: null,
     },
   },
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    return { t }
+  },
   data: () => ({
     mdiCommentAlertOutline,
   }),
   computed: {
     cVehicle() {
       if (this.vehicle) return this.vehicle
-      return this.$store.state.vehicles.selection ?? {}
+      return useVehiclesStore().selection ?? {}
     },
     url() {
-      const url = new URL(
-        this.$i18n.locale === 'fr'
-          ? process.env.reportFr
-          : process.env.reportEn,
-      )
+      const config = useRuntimeConfig().public
+      const rawUrl =
+        this.$i18n.locale === 'fr' ? config.reportFr : config.reportEn
+      if (!rawUrl) return '#'
+      const url = new URL(rawUrl)
 
       url.searchParams.append('agency', this.cVehicle.properties?.agencyId)
       url.searchParams.append('id', this.cVehicle.id)

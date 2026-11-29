@@ -12,7 +12,7 @@
       <dt
         class="tw:text-2xs tw:font-medium tw:leading-4 tw:text-neutral-variant-30 tw:xl:text-xs tw:dark:text-neutral-variant-80"
       >
-        {{ $t(property.value) }}
+        {{ t(property.value) }}
       </dt>
       <dd
         class="tw:mb-0 tw:text-sm tw:leading-6 tw:xl:text-base"
@@ -31,10 +31,10 @@
     </TwStandardIconButton>
     <TwBasicDialog v-if="property.help" v-model="helpOpen">
       <template #header>
-        {{ $t('about') }}
-        {{ $t(property.value) }}
+        {{ t('about') }}
+        {{ t(property.value) }}
       </template>
-      {{ $t(`help.${property.key}`) }}
+      {{ t(`help.${property.key}`) }}
     </TwBasicDialog>
   </div>
 </template>
@@ -53,6 +53,10 @@ export default {
       type: Object,
       default: () => ({}),
     },
+  },
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    return { t }
   },
   data: () => ({
     mdiHelp,
@@ -98,7 +102,7 @@ export default {
       }
 
       if (this.property.format === 'enum') {
-        return this.$t(`enums.${this.property.key}.${this.content}`)
+        return this.t(`enums.${this.property.key}.${this.content}`)
       }
 
       return this.content

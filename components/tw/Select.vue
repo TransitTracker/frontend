@@ -26,8 +26,9 @@ import { mdiMenuDown } from '@mdi/js'
 export default {
   props: {
     value: {
-      required: true,
-      type: Number,
+      required: false,
+      type: [Number, String],
+      default: '',
     },
     name: {
       type: String,
@@ -38,6 +39,7 @@ export default {
       required: true,
     },
   },
+  emits: ['input'],
   data: () => ({
     mdiMenuDown,
   }),

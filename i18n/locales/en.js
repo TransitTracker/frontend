@@ -166,7 +166,7 @@ export default {
     devBody:
       'Transit Tracker offers an API that allows easy access to real-time data in JSON or GraphQL format.',
     devSite: 'Developers site',
-    by: 'By Félix Desjardins - @felixinx',
+    by: "By Félix Desjardins - {'@'}felixinx",
     contact: 'A problem, a comment or a suggestion?',
     contactBtn: 'Contact&nbsp;me',
   },

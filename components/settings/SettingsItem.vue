@@ -1,11 +1,11 @@
 <template>
   <button
-    @click.prevent="handleClick"
     class="tw:group tw:relative tw:rounded-lg tw:border tw:border-solid tw:border-neutral-variant-80 tw:py-3 tw:pl-2 tw:pr-4 tw:text-left tw:transition-colors tw:dark:border-neutral-variant-30"
     :class="[
       settingState === value &&
         'tw:border-secondary-90 tw:bg-secondary-90 tw:text-secondary-30 tw:dark:border-secondary-30 tw:dark:bg-secondary-30 tw:dark:text-secondary-90',
     ]"
+    @click.prevent="handleClick"
   >
     <div
       v-show="settingState !== value"
@@ -16,7 +16,7 @@
       <slot />
     </div>
     <div>
-      <small class="tw:text-xs tw:font-medium" v-if="description">
+      <small v-if="description" class="tw:text-xs tw:font-medium">
         {{ description }}
       </small>
     </div>
@@ -24,6 +24,8 @@
 </template>
 
 <script>
+import { useSettingsStore } from '~/stores/settings'
+
 export default {
   props: {
     description: {
@@ -38,7 +40,8 @@ export default {
     },
     value: {
       type: [Boolean, String],
-      required: true,
+      required: false,
+      default: null,
     },
     setting: {
       type: String,
@@ -47,7 +50,7 @@ export default {
   },
   computed: {
     settingState() {
-      return this.$store.state.settings[this.setting]
+      return useSettingsStore()[this.setting]
     },
   },
   methods: {
@@ -56,10 +59,7 @@ export default {
         this.$i18n.setLocale(this.value)
       }
 
-      this.$store.commit('settings/set', {
-        setting: this.setting,
-        value: this.value,
-      })
+      useSettingsStore().set(this.setting, this.value)
     },
   },
 }

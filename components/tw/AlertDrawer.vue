@@ -1,7 +1,7 @@
 <template>
   <TwSideSheet
     :show-back-button="alertsView !== 'index'"
-    :title="$t('alerts')"
+    :title="t('alerts')"
     :is-active="alertsView !== false"
     :is-loading="isLoading"
     :scrollbar-stable-gutter="false"
@@ -9,18 +9,18 @@
     @close="alertsView = false"
   >
     <div v-if="alertsView === 'index'" ref="index">
-      <p class="tw:mb-2 tw:text-sm">{{ $t('description') }}</p>
+      <p class="tw:mb-2 tw:text-sm">{{ t('description') }}</p>
 
       <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
-        <TwChip :icon="mdiBellCog" @click.native="openSettings">
-          {{ $t('openSettings') }}
+        <TwChip :icon="mdiBellCog" @click="openSettings">
+          {{ t('openSettings') }}
         </TwChip>
         <TwChip
           v-if="unreadAlerts.length"
           :icon="mdiCheckAll"
-          @click.native="markAllAsRead"
+          @click="markAllAsRead"
         >
-          {{ $t('markAllAsRead') }}
+          {{ t('markAllAsRead') }}
         </TwChip>
       </div>
 
@@ -45,7 +45,7 @@
             <small>{{ alert.thirdLine }}</small>
           </div>
           <TwStandardIconButton
-            :title="$t('view')"
+            :title="t('view')"
             class="tw:shrink-0!"
             @click="viewAlert(alert)"
           >
@@ -87,16 +87,26 @@
 <script>
 import { mdiArrowRight, mdiBellCog, mdiCheckAll } from '@mdi/js'
 import { alertCategory } from '~/utils/enums'
+import { useAlertsStore } from '~/stores/alerts'
+import { useAppStore } from '~/stores/app'
+import { useRegionsStore } from '~/stores/regions'
+import { useSettingsStore } from '~/stores/settings'
 
 export default {
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    return { t }
+  },
   data: () => ({
     mdiArrowRight,
     mdiBellCog,
     mdiCheckAll,
-    backendHost: process.env.backendHost,
     isLoading: false,
   }),
   computed: {
+    backendHost() {
+      return useRuntimeConfig().public.backendHost
+    },
     alerts() {
       const SECONDS_IN = {
         minute: 60,
@@ -140,19 +150,18 @@ export default {
         }
       }
 
-      return Object.values(this.$store.state.alerts.allAlerts)
+      const regionsData = useRegionsStore().data
+      return Object.values(useAlertsStore().allAlerts)
         .map((alert) => {
           const thirdLineSegments = [
-            this.$t(`categories.${alertCategory[alert.category].key}`),
+            this.t(`categories.${alertCategory[alert.category].key}`),
             calculateTimeAgo(alert.createdAt),
           ]
 
           if (alert.regions?.length) {
             thirdLineSegments.unshift(
               alert.regions
-                ?.map(
-                  (slug) => this.$store.state.regions.data?.[slug]?.name || '',
-                )
+                ?.map((slug) => regionsData?.[slug]?.name || '')
                 .join(', '),
             )
           }
@@ -167,17 +176,17 @@ export default {
     },
     alertsView: {
       get() {
-        return this.$store.state.app.alertsView
+        return useAppStore().alertsView
       },
       set(newView) {
-        this.$store.commit('app/set', { key: 'alertsView', value: newView })
+        useAppStore().set('alertsView', newView)
       },
     },
     viewIsShow() {
       return this.alertsView !== false && this.alertsView.startsWith('show/')
     },
     readAlerts() {
-      return this.$store.state.settings.readAlerts
+      return useSettingsStore().readAlerts
     },
     rtf() {
       return new Intl.RelativeTimeFormat(this.lang)
@@ -187,7 +196,7 @@ export default {
     },
     selectedAlert() {
       const alert =
-        this.$store.state.alerts.allAlerts[
+        useAlertsStore().allAlerts[
           parseInt(this.alertsView.replace('show/', ''))
         ]
       const dtf = new Intl.DateTimeFormat(this.lang, { dateStyle: 'long' })
@@ -199,7 +208,7 @@ export default {
       return {
         ...alert,
         date: dtf.format(alert.createdAt * 1000),
-        categoryLabel: this.$t(
+        categoryLabel: this.t(
           `categories.${alertCategory[alert.category].key}`,
         ),
       }
@@ -213,14 +222,16 @@ export default {
     },
   },
   watch: {
-    viewAlert(old, newView) {
+    alertsView(newView) {
       const ref = newView === 'index' ? 'index' : 'show'
-      this.$refs[ref].scrollIntoView()
+      this.$refs[ref]?.scrollIntoView()
     },
   },
   mounted() {
     this.isLoading = true
-    this.$store.dispatch('alerts/loadAll').then(() => (this.isLoading = false))
+    useAlertsStore()
+      .loadAll()
+      .then(() => (this.isLoading = false))
   },
   methods: {
     viewAlert(alert) {
@@ -231,16 +242,14 @@ export default {
       this.unreadAlerts.forEach((alert) => this.markAsRead(alert))
     },
     markAsRead(alert) {
+      const settingsStore = useSettingsStore()
       const value = [...this.readAlerts]
       value.push(alert.id)
 
-      this.$store.commit('settings/set', { setting: 'readAlerts', value })
+      settingsStore.set('readAlerts', value)
     },
     openSettings() {
-      this.$store.commit('app/set', {
-        key: 'settingsView',
-        value: 'notifications',
-      })
+      useAppStore().set('settingsView', 'notifications')
     },
   },
 }

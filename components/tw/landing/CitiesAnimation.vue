@@ -12,7 +12,7 @@
 </template>
 
 <script>
-import anime from 'animejs/lib/anime.es'
+import anime from 'animejs/lib/anime.es.js'
 
 export default {
   props: {
@@ -21,6 +21,9 @@ export default {
       required: true,
     },
   },
+  data: () => ({
+    timeouts: [],
+  }),
   watch: {
     cities(newArray) {
       if (!newArray.length) return
@@ -32,9 +35,13 @@ export default {
     // Display default city while data is being requested
     this.changeCity('Montréal')
   },
+  beforeUnmount() {
+    this.timeouts.forEach((id) => clearTimeout(id))
+    this.timeouts = []
+  },
   methods: {
     startAnimation() {
-      const cities = this.cities
+      const cities = [...this.cities]
 
       // Randomize array
       for (let i = cities.length - 1; i > 0; i--) {
@@ -46,9 +53,10 @@ export default {
 
       const delayLoop = (fn, delay) => {
         return (x, i) => {
-          setTimeout(() => {
+          const id = setTimeout(() => {
             fn(x)
           }, i * delay)
+          this.timeouts.push(id)
         }
       }
 

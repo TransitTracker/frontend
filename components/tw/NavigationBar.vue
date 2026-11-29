@@ -6,28 +6,28 @@
       class="tw:flex tw:list-none tw:items-center tw:justify-around tw:gap-x-2 tw:bg-primary-40/12 tw:py-1 tw:pl-0! tw:dark:bg-primary-80/12 tw:md:h-full tw:md:flex-col tw:md:justify-center tw:md:gap-y-3 tw:md:py-0"
     >
       <TwNavigationBarButton
-        :to="localePath(`/regions/${region}/`)"
+        :to="$localePath(`/regions/${region}/`)"
         :icon="mdiInformationOutline"
         :active-icon="mdiInformation"
       >
         {{ $t('app.tabInfo') }}
       </TwNavigationBarButton>
       <TwNavigationBarButton
-        :to="localePath(`/regions/${region}/map`)"
+        :to="$localePath(`/regions/${region}/map`)"
         :icon="mdiMapOutline"
         :active-icon="mdiMap"
       >
         {{ $t('app.tabMap') }}
       </TwNavigationBarButton>
       <TwNavigationBarButton
-        :to="localePath(`/regions/${region}/table`)"
+        :to="$localePath(`/regions/${region}/table`)"
         :icon="msTableOutline"
         :active-icon="msTable"
       >
         {{ $t('app.tabTable') }}
       </TwNavigationBarButton>
       <TwNavigationBarButton
-        :to="localePath(`/regions/${region}/download`)"
+        :to="$localePath(`/regions/${region}/download`)"
         :icon="mdiDownloadOutline"
         :active-icon="mdiDownload"
       >
@@ -35,7 +35,7 @@
       </TwNavigationBarButton>
       <TwNavigationBarButton
         v-if="adminMode"
-        :to="localePath('/admin')"
+        :to="$localePath('/admin')"
         :icon="mdiTools"
       >
         Admin
@@ -54,6 +54,8 @@ import {
   mdiDownloadOutline,
   mdiTools,
 } from '@mdi/js'
+import { useSettingsStore } from '~/stores/settings'
+
 export default {
   data: () => ({
     mdiInformationOutline,
@@ -70,12 +72,10 @@ export default {
   }),
   computed: {
     region() {
-      return (
-        this.$route.params.region || this.$store.state.settings.currentRegion
-      )
+      return this.$route.params.region || useSettingsStore().currentRegion
     },
     adminMode() {
-      return this.$store.state.settings.adminMode
+      return useSettingsStore().adminMode
     },
   },
 }

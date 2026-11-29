@@ -1,3 +1,71 @@
+<script setup>
+import { useAppStore } from '~/stores/app'
+import { useSettingsStore } from '~/stores/settings'
+
+definePageMeta({
+  middleware: [
+    () => {
+      const appStore = useAppStore()
+      const settingsStore = useSettingsStore()
+
+      // Redirect users if they want to
+      if (!appStore.firstLoad) return
+
+      appStore.set('firstLoad', false)
+
+      const launch = settingsStore.launch
+
+      // If no settings or settings is no, don't redirect
+      if (!launch || launch === 'no') return
+
+      return navigateTo(
+        `${settingsStore.lang === 'fr' ? '/fr' : ''}/regions/${settingsStore.currentRegion}${launch}`,
+      )
+    },
+  ],
+})
+
+const { t, locale } = useI18n({ useScope: 'local' })
+
+useHead(() => ({
+  titleTemplate: `Transit Tracker - ${t('landing.seoTitle')}`,
+  link: [
+    { rel: 'preconnect', href: 'https://api.mapbox.com' },
+    { rel: 'preconnect', href: 'https://events.mapbox.com' },
+  ],
+  meta: [
+    {
+      name: 'description',
+      content: t('landing.seoDescription'),
+    },
+    {
+      name: 'twitter:title',
+      content: t('landing.seoTitle'),
+    },
+    {
+      name: 'twitter:description',
+      content: t('landing.seoDescription'),
+    },
+    {
+      name: 'twitter:image',
+      content: `https://transittracker.ca/img/tw-landing-${locale.value}.png`,
+    },
+    {
+      property: 'og:title',
+      content: t('landing.seoTitle'),
+    },
+    {
+      property: 'og:description',
+      content: t('landing.seoDescription'),
+    },
+    {
+      property: 'og:image',
+      content: `https://transittracker.ca/img/og-landing-${locale.value}.png`,
+    },
+  ],
+}))
+</script>
+
 <template>
   <div
     class="tw:bg-neutral-99 tw:text-neutral-10 tw:dark:bg-neutral-10 tw:dark:text-neutral-90"
@@ -11,34 +79,34 @@
         <TwChip
           :icon="mdiTranslateVariant"
           class="tw:hidden! tw:md:inline-flex! tw:absolute! tw:top-8 tw:left-8"
-          @click.native="switchLocale"
+          @click="switchLocale"
         >
           {{ locale === 'en' ? 'FR' : 'EN' }}
         </TwChip>
         <!-- eslint-disable vue/no-v-html -->
         <h1
           class="tw:font-heading tw:text-4xl tw:font-bold tw:lg:text-5xl tw:xl:text-6xl tw:2xl:text-7xl"
-          v-html="$t('welcome')"
+          v-html="t('welcome')"
         ></h1>
         <!-- eslint-enable vue/no-v-html -->
         <h2
           class="tw:mt-2 tw:min-h-18 tw:font-heading tw:text-2xl tw:font-medium tw:md:text-3xl"
         >
-          {{ $t('intro') }}
+          {{ t('intro') }}
           <br />
           <TwLandingCitiesAnimation :cities="cities" />
         </h2>
         <div class="tw:flex tw:items-start tw:gap-x-4">
-          <!--          TODO: Get stats from backend-->
+          <!-- TODO: Get stats from backend -->
           <TwLandingStatistic
-            :label="$t('vehicles')"
+            :label="t('vehicles')"
             :number="totalActiveVehicles"
-            :label-sr="$t('rightNow')"
+            :label-sr="t('rightNow')"
             has-ping
           />
-          <TwLandingStatistic :label="$t('agencies')" :number="totalAgencies" />
+          <TwLandingStatistic :label="t('agencies')" :number="totalAgencies" />
           <TwLandingStatistic
-            :label="$t('vehiclesSince')"
+            :label="t('vehiclesSince')"
             :number="totalVehicles"
           />
         </div>
@@ -53,11 +121,11 @@
       >
         <div ref="popup" class="tw:invisible tw:min-w-48">
           <NuxtLink
-            :to="localePath(`/regions/${currentPopup.slug}/map`)"
+            :to="$localePath(`/regions/${currentPopup.slug}/map`)"
             class="tw:group tw:flex tw:items-center tw:font-heading tw:text-xl tw:font-medium tw:leading-7 tw:text-primary-40 tw:no-underline tw:dark:text-primary-80"
           >
             {{ currentPopup.name }}
-            <!--             tt-landing-map-popup__arrow -->
+            <!-- tt-landing-map-popup__arrow -->
             <svg
               style="width: 20px; height: 20px"
               class="tw:ml-1 tw:overflow-hidden"
@@ -71,9 +139,9 @@
             </svg>
           </NuxtLink>
           <b class="tw:text-sm tw:font-medium tw:leading-5">
-            {{ $tc('landing.agencies', currentPopup.agencies) }}
+            {{ t('landing.agencies', currentPopup.agencies ?? 0) }}
             <br />
-            <!--            tt-landing-map-popup__dot -->
+            <!-- tt-landing-map-popup__dot -->
             <span
               class="tw:relative tw:mr-1 tw:inline-flex tw:h-3 tw:w-3 tw:rounded-full"
             >
@@ -85,29 +153,29 @@
               ></span>
             </span>
 
-            {{ $tc('landing.vehicles', currentPopup.vehicles) }}
+            {{ t('landing.vehicles', currentPopup.vehicles ?? 0) }}
           </b>
           <div class="tw:mt-1 tw:flex tw:gap-2">
             <TwStandardIconButton
               class="tw:cursor-pointer tw:text-primary-10 tw:dark:text-primary-90"
-              :title="$t('landing.openMap', { region: currentPopup.name })"
+              :title="t('landing.openMap', { region: currentPopup.name })"
               @click="
-                $router.push(localePath(`/regions/${currentPopup.slug}/map`))
+                $router.push($localePath(`/regions/${currentPopup.slug}/map`))
               "
             >
               <TwIcon :path="mdiMap" />
             </TwStandardIconButton>
             <TwStandardIconButton
               class="tw:cursor-pointer tw:text-primary-10 tw:dark:text-primary-90"
-              :title="$t('landing.openTable', { region: currentPopup.name })"
+              :title="t('landing.openTable', { region: currentPopup.name })"
               @click="
-                $router.push(localePath(`/regions/${currentPopup.slug}/table`))
+                $router.push($localePath(`/regions/${currentPopup.slug}/table`))
               "
             >
               <TwIcon :path="mdiTable" />
             </TwStandardIconButton>
           </div>
-          <!--          tt-landing-map-popup__border-->
+          <!-- tt-landing-map-popup__border -->
           <div
             class="tw:absolute tw:inset-0 tw:bg-primary-40 tw:dark:bg-primary-80"
             style="clip-path: polygon(91% 0, 95% 0, 85% 100%, 81% 100%)"
@@ -116,13 +184,13 @@
       </div>
       <div
         v-else
-        class="tw:z-0 tw:order-2 tw:h-80 tw:grow tw:md:h-full tw:md:w-[55%] tw:bg-primary-90 tw:dark:bg-primary-30"
+        class="tw:z-0 tw:order-2 tw:h-80 tw:grow tw:bg-primary-90 tw:md:h-full tw:md:w-[55%] tw:dark:bg-primary-30"
       />
     </div>
     <section class="tw:w-full">
       <div class="tw:container tw:mx-auto tw:p-8">
         <h3 class="tw:font-heading tw:text-3xl tw:font-bold">
-          {{ $t('explore') }}
+          {{ t('explore') }}
         </h3>
         <TwRegionGrid
           :regions="regionsFeatures.features"
@@ -138,12 +206,12 @@
     >
       <div class="tw:container tw:mx-auto tw:p-8">
         <h3 class="tw:font-heading tw:text-3xl tw:font-bold">
-          {{ $t('headline') }}
+          {{ t('headline') }}
         </h3>
         <p class="tw:mb-0! tw:mt-1 tw:max-w-prose tw:text-lg">
-          {{ $t('descriptionPt1') }}
-          <b>{{ $t('descriptionPt2Bold') }}</b>
-          {{ $t('descriptionPt3') }}
+          {{ t('descriptionPt1') }}
+          <b>{{ t('descriptionPt2Bold') }}</b>
+          {{ t('descriptionPt3') }}
         </p>
         <div
           class="tw:mt-8 tw:items-center tw:gap-x-8 tw:space-y-4 tw:md:flex tw:md:space-y-0"
@@ -155,7 +223,7 @@
                 :src="`/img/screenshots/${activeTab}-${locale}-${
                   darkMode ? 'dark' : 'light'
                 }.webp`"
-                :alt="$t('imageAlt')"
+                :alt="t('imageAlt')"
                 loading="lazy"
                 decoding="async"
                 width="1200"
@@ -164,16 +232,16 @@
               />
             </transition>
             <NuxtLink
-              :to="localePath(`/regions/mtl/${activeTab}`)"
+              :to="$localePath(`/regions/mtl/${activeTab}`)"
               class="tw:absolute tw:inset-0 tw:h-full tw:w-full"
             >
               <TwFilledButton
                 color="tonal"
                 with-icon-right
-                class="tw:absolute! tw:-right-4 tw:-top-4 tw:transition-transform tw:duration-200 tw:hover:scale-105 tw:shadow-md"
-                @click="$router.push(localePath(`/regions/mtl/${activeTab}`))"
+                class="tw:absolute! tw:-right-4 tw:-top-4 tw:shadow-md tw:transition-transform tw:duration-200 tw:hover:scale-105"
+                @click="$router.push($localePath(`/regions/mtl/${activeTab}`))"
               >
-                {{ $t('exploreNow') }}
+                {{ t('exploreNow') }}
                 <TwIcon :path="mdiArrowTopRight" />
               </TwFilledButton>
             </NuxtLink>
@@ -184,18 +252,18 @@
             aria-orientation="vertical"
           >
             <TwLandingScreenshotChoice
-              :title="$t('onMap')"
+              :title="t('onMap')"
               :is-tab-active="activeTab === 'map'"
-              :description="$t('onMapDesc')"
+              :description="t('onMapDesc')"
               :icon="mdiMap"
-              @click.native="activeTab = 'map'"
+              @click="activeTab = 'map'"
             />
             <TwLandingScreenshotChoice
-              :title="$t('onList')"
+              :title="t('onList')"
               :is-tab-active="activeTab === 'table'"
-              :description="$t('onListDesc')"
+              :description="t('onListDesc')"
               :icon="mdiTable"
-              @click.native="activeTab = 'table'"
+              @click="activeTab = 'table'"
             />
           </div>
         </div>
@@ -207,35 +275,35 @@
     >
       <div class="tw:container tw:mx-auto tw:p-8">
         <h3 class="tw:text-center tw:font-heading tw:text-3xl tw:font-bold">
-          {{ $t('andMore') }}
+          {{ t('andMore') }}
         </h3>
         <p class="tw:mt-1 tw:text-center tw:text-lg">
-          {{ $t('andMoreDesc') }}
+          {{ t('andMoreDesc') }}
         </p>
-        <div class="tw:mt-4 tw:md:mt-8 tw:grid tw:gap-4 tw:md:grid-cols-4">
+        <div class="tw:mt-4 tw:grid tw:gap-4 tw:md:mt-8 tw:md:grid-cols-4">
           <TwLandingFeature
             :icon="mdiBell"
-            :title="$t('notifications')"
-            :description="$t('notificationsDesc')"
-            :note="$t('notificationsNote')"
+            :title="t('notifications')"
+            :description="t('notificationsDesc')"
+            :note="t('notificationsNote')"
           />
           <TwLandingFeature
             :icon="mdiDownload"
-            :title="$t('download')"
-            :description="$t('downloadDesc')"
-            :note="$t('downloadNote')"
+            :title="t('download')"
+            :description="t('downloadDesc')"
+            :note="t('downloadNote')"
           />
           <TwLandingFeature
             :icon="mdiTimeline"
-            :title="$t('departures')"
-            :description="$t('departuresDesc')"
-            :note="$t('departuresNote')"
+            :title="t('departures')"
+            :description="t('departuresDesc')"
+            :note="t('departuresNote')"
           />
           <TwLandingFeature
             :icon="mdiOpenInNew"
-            :title="$t('external')"
-            :description="$t('externalDesc')"
-            :note="$t('externalNote')"
+            :title="t('external')"
+            :description="t('externalDesc')"
+            :note="t('externalNote')"
           />
         </div>
       </div>
@@ -246,23 +314,23 @@
     >
       <div class="tw:container tw:mx-auto tw:px-8 tw:py-12">
         <h3 class="tw:font-heading tw:text-3xl tw:font-bold">
-          {{ $t('goFurther') }}
+          {{ t('goFurther') }}
         </h3>
         <p class="tw:mx-auto tw:mb-0! tw:mt-1 tw:max-w-prose tw:text-lg">
-          {{ $t('goFurtherDesc') }}
+          {{ t('goFurtherDesc') }}
         </p>
         <div
           class="tw:mx-auto tw:mt-4 tw:grid tw:gap-4 tw:md:mt-8 tw:md:max-w-[75%] tw:md:grid-cols-2 tw:md:gap-8 tw:lg:gap-12"
         >
           <TwLandingFurtherBlock
-            :title="$t('vin')"
+            :title="t('vin')"
             subdomain="vin"
-            :description="$t('vinDesc')"
+            :description="t('vinDesc')"
           />
           <TwLandingFurtherBlock
-            :title="$t('api')"
+            :title="t('api')"
             subdomain="api"
-            :description="$t('apiDesc')"
+            :description="t('apiDesc')"
           />
         </div>
       </div>
@@ -277,7 +345,7 @@
         <div class="tw:flex tw:gap-x-2">
           <TwIcon
             :path="mdiHeart"
-            class="tw:h-16! tw:w-16! tw:rotate-12 tw:self-start tw:text-error-40 tw:transition-transform tw:duration-300 tw:hover:scale-125 tw:hover:rotate-0"
+            class="tw:h-16! tw:w-16! tw:rotate-12 tw:self-start tw:text-error-40 tw:transition-transform tw:duration-300 tw:hover:rotate-0 tw:hover:scale-125"
           />
           <TwIcon
             :path="mdiPlus"
@@ -285,15 +353,15 @@
           />
           <TwIcon
             :path="mdiCodeTags"
-            class="tw:h-16! tw:w-16! tw:-rotate-6 tw:self-end tw:text-primary-40 tw:transition-transform tw:duration-300 tw:hover:scale-125 tw:hover:rotate-0"
+            class="tw:h-16! tw:w-16! tw:-rotate-6 tw:self-end tw:text-primary-40 tw:transition-transform tw:duration-300 tw:hover:rotate-0 tw:hover:scale-125"
           />
         </div>
         <div>
           <h3 class="tw:font-heading tw:text-3xl tw:font-bold">
-            {{ $t('openSource') }}
+            {{ t('openSource') }}
           </h3>
           <p class="tw:mt-1 tw:text-lg">
-            {{ $t('openSourceDesc') }}
+            {{ t('openSourceDesc') }}
           </p>
           <TwFilledButton
             with-icon
@@ -303,7 +371,7 @@
             class="tw:mt-4 tw:inline-flex!"
           >
             <TwIcon :path="mdiOpenInNew" />
-            {{ $t('github') }}
+            {{ t('github') }}
           </TwFilledButton>
         </div>
       </div>
@@ -313,6 +381,7 @@
 </template>
 
 <script>
+import { markRaw, toRaw } from 'vue'
 import {
   mdiArrowRight,
   mdiMap,
@@ -327,50 +396,27 @@ import {
   mdiArrowTopRight,
   mdiTranslateVariant,
 } from '@mdi/js'
+import { useAppStore } from '~/stores/app'
 
 export default {
   name: 'Landing',
-  middleware: ({ store, redirect }) => {
-    // Redirct users if they want to
-    if (!store.state.app.firstLoad) return
-
-    store.commit('app/set', { key: 'firstLoad', value: false })
-
-    const launch = store.state.settings.launch
-
-    // If no settings or settings is no, don't redirect
-    if (!launch || launch === 'no') return
-
-    return redirect(
-      `${store.state.settings.lang === 'fr' ? '/fr' : ''}/regions/${
-        store.state.settings.currentRegion
-      }${launch}`,
-    )
-  },
-  asyncData() {
-    return {
-      backendHost: process.env.backendHost,
-      mapAccessToken: process.env.mapboxAccessToken,
-      mapStyle: {
-        dark: 'mapbox://styles/felixinx/ckv0dpig31p0516omjnkhbg4m?optimize=true',
-        light:
-          'mapbox://styles/felixinx/cklvgeorj2t4417rtcbtk8lki?optimize=true',
-      },
-      mdiArrowRight,
-      mdiTable,
-      mdiMap,
-      mdiBell,
-      mdiDownload,
-      mdiTimeline,
-      mdiOpenInNew,
-      mdiHeart,
-      mdiPlus,
-      mdiCodeTags,
-      mdiArrowTopRight,
-      mdiTranslateVariant,
-    }
-  },
   data: () => ({
+    mapStyle: {
+      dark: 'mapbox://styles/felixinx/ckv0dpig31p0516omjnkhbg4m?optimize=true',
+      light: 'mapbox://styles/felixinx/cklvgeorj2t4417rtcbtk8lki?optimize=true',
+    },
+    mdiArrowRight,
+    mdiTable,
+    mdiMap,
+    mdiBell,
+    mdiDownload,
+    mdiTimeline,
+    mdiOpenInNew,
+    mdiHeart,
+    mdiPlus,
+    mdiCodeTags,
+    mdiArrowTopRight,
+    mdiTranslateVariant,
     regionsFeatures: {
       type: 'FeatureCollection',
       features: [],
@@ -386,59 +432,20 @@ export default {
     currentPopup: {},
     activeTab: 'map',
     mapLoadError: false,
+    isUnmounted: false,
   }),
-  head() {
-    return {
-      titleTemplate: `Transit Tracker - ${this.$t('landing.seoTitle')}`,
-      link: [
-        { rel: 'preconnect', href: 'https://api.mapbox.com' },
-        { rel: 'preconnect', href: 'https://events.mapbox.com' },
-      ],
-      meta: [
-        {
-          hid: 'description',
-          name: 'description',
-          content: this.$t('landing.seoDescription'),
-        },
-        {
-          hid: 'twitter:title',
-          name: 'twitter:title',
-          content: this.$t('landing.seoTitle'),
-        },
-        {
-          hid: 'twitter:description',
-          name: 'twitter:description',
-          content: this.$t('landing.seoDescription'),
-        },
-        {
-          hid: 'twitter:image',
-          name: 'twitter:image',
-          content: `https://transittracker.ca/img/tw-landing-${this.$i18n.locale}.png`,
-        },
-        {
-          hid: 'og:title',
-          name: 'og:title',
-          content: this.$t('landing.seoTitle'),
-        },
-        {
-          hid: 'og:description',
-          name: 'og:description',
-          content: this.$t('landing.seoDescription'),
-        },
-        {
-          hid: 'og:image',
-          name: 'og:image',
-          content: `https://transittracker.ca/img/og-landing-${this.$i18n.locale}.png`,
-        },
-      ],
-    }
-  },
   computed: {
+    backendHost() {
+      return useRuntimeConfig().public.backendHost
+    },
+    mapAccessToken() {
+      return useRuntimeConfig().public.mapboxAccessToken
+    },
     dataIsLoaded() {
-      return this.$store.state.app.dataIsLoaded
+      return useAppStore().dataIsLoaded
     },
     darkMode() {
-      return this.$store.state.app.darkMode
+      return useAppStore().darkMode
     },
     locale() {
       return this.$i18n.locale
@@ -447,7 +454,8 @@ export default {
   mounted() {
     this.getData()
   },
-  beforeDestroy() {
+  beforeUnmount() {
+    this.isUnmounted = true
     if (this.map) {
       this.map.remove()
       this.map = null
@@ -455,30 +463,37 @@ export default {
   },
   methods: {
     async getData() {
-      const [regionsResponse, vehiclesResponse] = await Promise.all([
-        this.$axios.get('/landing', { cacheId: 'landing' }),
-        this.$axios.get('/landing/vehicles', { cacheId: 'landing.vehicles' }),
-      ])
+      try {
+        const [regionsResponse, vehiclesResponse] = await Promise.all([
+          this.$axios.get('/landing', { cacheId: 'landing' }),
+          this.$axios.get('/landing/vehicles', {
+            cacheId: 'landing.vehicles',
+          }),
+        ])
 
-      regionsResponse.data.features.forEach((region) => {
-        this.totalAgencies += region.properties.agencies
-        this.totalActiveVehicles += region.properties.vehicles
-      })
+        regionsResponse.data.features.forEach((region) => {
+          this.totalAgencies += region.properties.agencies
+          this.totalActiveVehicles += region.properties.vehicles
+        })
 
-      this.regionsFeatures = Object.freeze(regionsResponse.data)
-      this.totalVehicles = regionsResponse.data.stats.totalVehiclesRecorded
-      this.vehiclesFeatures = Object.freeze(vehiclesResponse.data)
+        this.regionsFeatures = markRaw(toRaw(regionsResponse.data))
+        this.totalVehicles = regionsResponse.data.stats.totalVehiclesRecorded
+        this.vehiclesFeatures = markRaw(toRaw(vehiclesResponse.data))
 
-      // Prepare data to start city animation
-      this.cities = []
-      this.regionsFeatures.features.forEach((feature) => {
-        this.cities.push(...feature.properties.cities)
-      })
-      this.cities.push(this.$t('introCities'))
+        // Prepare data to start city animation
+        this.cities = []
+        this.regionsFeatures.features.forEach((feature) => {
+          this.cities.push(...feature.properties.cities)
+        })
+        this.cities.push(this.$t('landing.introCities'))
+      } catch {
+        this.mapLoadError = true
+        return
+      }
 
       try {
         await this.createMap()
-      } catch (error) {
+      } catch {
         this.mapLoadError = true
       }
     },
@@ -496,7 +511,7 @@ export default {
         import('mapbox-gl/dist/mapbox-gl.css'),
       ])
 
-      if (this._isDestroyed) return
+      if (this.isUnmounted) return
 
       mapboxgl.accessToken = this.mapAccessToken
       this.map = new mapboxgl.Map({
@@ -523,7 +538,7 @@ export default {
       })
 
       this.map.on('load', () => {
-        if (!this.map || this._isDestroyed) return
+        if (!this.map || this.isUnmounted) return
         this.map.addSource('regions-source', {
           type: 'geojson',
           data: this.regionsFeatures,
@@ -537,7 +552,7 @@ export default {
       })
     },
     loadMapLayers(mapboxgl) {
-      if (!this.map || this._isDestroyed) return
+      if (!this.map || this.isUnmounted) return
 
       this.map.addLayer({
         id: 'vehicles-layer',
@@ -583,10 +598,10 @@ export default {
           .addTo(this.map)
       })
 
-      this.map.on('mouseenter', 'regions-layer', (e) => {
+      this.map.on('mouseenter', 'regions-layer', () => {
         if (this.map) this.map.getCanvas().style.cursor = 'pointer'
       })
-      this.map.on('mouseleave', 'regions-layer', (e) => {
+      this.map.on('mouseleave', 'regions-layer', () => {
         if (this.map) this.map.getCanvas().style.cursor = ''
       })
       this.map.moveLayer('regions-layer')
@@ -608,7 +623,7 @@ export default {
     transform 280ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.screenshot-fade-enter {
+.screenshot-fade-enter-from {
   opacity: 0;
   transform: scale(0.98);
 }
@@ -623,7 +638,7 @@ export default {
   .screenshot-fade-leave-active {
     transition: opacity 150ms ease;
   }
-  .screenshot-fade-enter,
+  .screenshot-fade-enter-from,
   .screenshot-fade-leave-to {
     transform: none;
   }

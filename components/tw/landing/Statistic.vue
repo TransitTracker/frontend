@@ -49,13 +49,14 @@ export default {
   data: () => ({
     displayNumber: 0,
     animFrame: null,
+    isUnmounted: false,
   }),
   computed: {
     formattedNumber() {
       try {
         const locale = this.$i18n?.locale || 'en'
         return new Intl.NumberFormat(locale).format(this.displayNumber)
-      } catch (e) {
+      } catch {
         return this.displayNumber
       }
     },
@@ -70,7 +71,8 @@ export default {
       this.animateNumber(0, this.number)
     }
   },
-  beforeDestroy() {
+  beforeUnmount() {
+    this.isUnmounted = true
     if (this.animFrame) {
       cancelAnimationFrame(this.animFrame)
     }
@@ -99,7 +101,7 @@ export default {
       const startTime = performance.now()
 
       const step = (currentTime) => {
-        if (this._isDestroyed) return
+        if (this.isUnmounted) return
         const elapsed = currentTime - startTime
         const progress = Math.min(elapsed / duration, 1)
         // Ease out exponential curve

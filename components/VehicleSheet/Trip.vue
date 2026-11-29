@@ -46,9 +46,9 @@
         v-if="showDetails"
         class="tw:mt-0.5 tw:flex tw:items-center tw:justify-between tw:gap-x-2 tw:text-2xs tw:font-medium tw:leading-4 tw:text-neutral-variant-30 tw:dark:text-neutral-variant-80 tw:md:mt-1 tw:md:text-xs"
       >
-        <span>{{ $t('trip') }} {{ trip.id }}</span>
+        <span>{{ t('trip') }} {{ trip.id }}</span>
         <span v-if="trip.shortName">
-          {{ $t('departure') }} #{{ trip.shortName }}
+          {{ t('departure') }} #{{ trip.shortName }}
         </span>
       </div>
     </div>
@@ -73,6 +73,10 @@ export default {
       type: Boolean,
       default: false,
     },
+  },
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    return { t }
   },
   data: () => ({
     mdiArrowRight,

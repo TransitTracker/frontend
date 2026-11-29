@@ -39,6 +39,7 @@ export default {
       default: false,
     },
   },
+  emits: ['toggle'],
   data: () => ({
     open: false,
     mdiChevronDown,

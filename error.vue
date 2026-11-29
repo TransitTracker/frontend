@@ -1,12 +1,13 @@
 <template>
   <div
-    class="tw:flex tw:min-h-screen tw:w-full tw:items-center tw:justify-center tw:p-4 tw:md:p-8 tw:bg-neutral-99 tw:dark:bg-neutral-10"
+    :data-theme="isDarkMode ? 'dark' : undefined"
+    class="tw:flex tw:min-h-screen tw:w-full tw:items-center tw:justify-center tw:bg-neutral-99 tw:p-4 tw:md:p-8 tw:dark:bg-neutral-10"
   >
     <div
-      class="tw:flex tw:w-full tw:max-w-lg tw:flex-col tw:items-center tw:rounded-3xl tw:border tw:border-solid tw:border-neutral-variant-80 tw:bg-neutral-96 tw:p-6 tw:text-center tw:dark:border-neutral-variant-24 tw:dark:bg-neutral-12 tw:md:p-10"
+      class="tw:flex tw:w-full tw:max-w-lg tw:flex-col tw:items-center tw:rounded-3xl tw:border tw:border-solid tw:border-neutral-variant-80 tw:bg-neutral-96 tw:p-6 tw:text-center tw:md:p-10 tw:dark:border-neutral-variant-24 tw:dark:bg-neutral-12"
     >
       <div
-        class="tw:mb-6 tw:flex tw:h-20 tw:w-20 tw:items-center tw:justify-center tw:rounded-2xl tw:text-primary-40 tw:dark:text-primary-80 tw:md:h-24 tw:md:w-24 tw:md:rounded-3xl"
+        class="tw:mb-6 tw:flex tw:h-20 tw:w-20 tw:items-center tw:justify-center tw:rounded-2xl tw:text-primary-40 tw:md:h-24 tw:md:w-24 tw:md:rounded-3xl tw:dark:text-primary-80"
       >
         <TwIcon
           class="tw:h-10! tw:w-10! tw:md:h-12! tw:md:w-12!"
@@ -18,44 +19,46 @@
         v-if="statusCode"
         class="tw:mb-3 tw:inline-flex tw:items-center tw:rounded-full tw:bg-primary-90/50 tw:px-3 tw:py-1 tw:text-xs tw:font-medium tw:text-primary-30 tw:dark:bg-primary-30/40 tw:dark:text-primary-80"
       >
-        {{ $t('errorCode') }}: {{ statusCode }}
+        {{ t('errorCode') }}: {{ statusCode }}
       </div>
 
       <h1
-        class="tw:font-heading tw:text-2xl tw:font-bold tw:tracking-tight tw:text-neutral-10 tw:dark:text-neutral-90 tw:md:text-3xl"
+        class="tw:font-heading tw:text-2xl tw:font-bold tw:tracking-tight tw:text-neutral-10 tw:md:text-3xl tw:dark:text-neutral-90"
       >
-        {{ $t('error') }}
+        {{ t('error') }}
       </h1>
 
       <p
-        class="tw:mt-3 tw:max-w-md tw:text-sm tw:leading-relaxed tw:text-neutral-variant-30 tw:dark:text-neutral-variant-80 tw:md:text-base"
+        class="tw:mt-3 tw:max-w-md tw:text-sm tw:leading-relaxed tw:text-neutral-variant-30 tw:md:text-base tw:dark:text-neutral-variant-80"
       >
-        <span v-if="statusCode === 404">{{ $t('notFound') }}</span>
+        <span v-if="statusCode === 404">{{ t('notFound') }}</span>
         <span v-else-if="statusCode === 'no-response'">
-          {{ $t('noResponse') }}
+          {{ t('noResponse') }}
         </span>
         <span v-else-if="statusCode === 503">
-          {{ $t('serverMaintenance') }}
+          {{ t('serverMaintenance') }}
         </span>
-        <span v-else-if="statusCode === 429">{{ $t('tooManyRequests') }}</span>
-        <span v-else-if="statusCode === 500">{{ $t('serverError') }}</span>
+        <span v-else-if="statusCode === 429">{{ t('tooManyRequests') }}</span>
+        <span v-else-if="statusCode === 500">{{ t('serverError') }}</span>
         <span v-else-if="statusCode === 'app-failed'">
-          {{ $t('appError') }}
+          {{ t('appError') }}
         </span>
-        <span v-else-if="error && error.message">{{ error.message }}</span>
-        <span v-else>{{ $t('defaultError') }}</span>
+        <span v-else-if="error && (error.statusMessage || error.message)">
+          {{ error.statusMessage || error.message }}
+        </span>
+        <span v-else>{{ t('defaultError') }}</span>
       </p>
 
       <p
         v-if="
           error &&
-          error.message &&
-          statusCode !== error.message &&
+          (error.statusMessage || error.message) &&
+          statusCode !== (error.statusMessage || error.message) &&
           statusCode !== 404
         "
         class="tw:mt-2 tw:text-xs tw:text-neutral-variant-50 tw:dark:text-neutral-variant-60"
       >
-        <code>{{ error.message }}</code>
+        <code>{{ error.statusMessage || error.message }}</code>
       </p>
 
       <div
@@ -67,20 +70,20 @@
           @click="goHome"
         >
           <TwIcon :path="mdiHome" />
-          {{ $t('home') }}
+          {{ t('home') }}
         </TwFilledButton>
 
         <TwFilledButton
           color="tonal"
           tag="a"
           with-icon
-          :href="$t('status')"
+          :href="t('status')"
           target="_blank"
           rel="noopener noreferrer"
           class="tw:w-full tw:justify-center tw:sm:w-auto"
         >
           <TwIcon :path="mdiOpenInNew" />
-          {{ $t('statusPage') }}
+          {{ t('statusPage') }}
         </TwFilledButton>
       </div>
     </div>
@@ -89,6 +92,7 @@
 
 <script>
 import { mdiOpenInNew, mdiBusAlert, mdiHome } from '@mdi/js'
+import { useAppStore } from '~/stores/app'
 
 export default {
   props: {
@@ -97,32 +101,42 @@ export default {
       default: () => ({}),
     },
   },
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    useHead(() => ({ title: t('error') }))
+    return { t }
+  },
   data: () => ({
     mdiOpenInNew,
     mdiBusAlert,
     mdiHome,
   }),
-  head() {
-    return { title: this.$t('error') }
-  },
   computed: {
+    isDarkMode() {
+      const appStore = useAppStore()
+      if (appStore.darkMode) return true
+      if (typeof window !== 'undefined' && window.matchMedia) {
+        return window.matchMedia('(prefers-color-scheme: dark)').matches
+      }
+      return false
+    },
     statusCode() {
       if (
-        !this.error.response &&
-        this.error.statusCode === 500 &&
-        this.error.isAxiosError
+        !this.error?.response &&
+        this.error?.statusCode === 500 &&
+        this.error?.isAxiosError
       ) {
         return 'no-response'
       }
-      if (!this.error.response && this.error.statusCode === 500) {
+      if (!this.error?.response && this.error?.statusCode === 500) {
         return 'app-failed'
       }
-      return this.error.statusCode
+      return this.error?.statusCode
     },
   },
   methods: {
     goHome() {
-      window.location.href = '/'
+      clearError({ redirect: '/' })
     },
   },
 }

@@ -1,35 +1,36 @@
 <template>
-  <TwBasicDialog
-    v-model="regionSwitcherVisible"
-    class="tw:md:max-w-[75vw]"
-    @input="closeDialog()"
-  >
-    <template #header>{{ $t('heading') }}</template>
+  <TwBasicDialog v-model="regionSwitcherVisible" class="tw:md:max-w-[75vw]">
+    <template #header>{{ t('heading') }}</template>
     <p>
-      {{ $t('intro') }}
+      {{ t('intro') }}
     </p>
     <TwRegionGrid
       :regions="regions"
       hide-current-region
       :current-region="currentRegion"
       size="lg"
-      @click.native="closeDialog()"
+      @click="closeDialog()"
     />
   </TwBasicDialog>
 </template>
 
 <script>
+import { useAppStore } from '~/stores/app'
+import { useRegionsStore } from '~/stores/regions'
+import { useSettingsStore } from '~/stores/settings'
+
 export default {
-  data: () => ({
-    backendHost: process.env.backendHost,
-  }),
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    return { t }
+  },
   computed: {
     currentRegion() {
-      return this.$store.state.settings.currentRegion
+      return useSettingsStore().currentRegion
     },
     regionSwitcherVisible: {
       get() {
-        return this.$store.state.app.regionSwitcherVisible
+        return useAppStore().regionSwitcherVisible
       },
       set(val) {
         if (!val) {
@@ -38,7 +39,7 @@ export default {
       },
     },
     regions() {
-      const data = this.$store.state.regions.data || {}
+      const data = useRegionsStore().data || {}
       return Array.isArray(data) ? data : Object.values(data)
     },
   },
@@ -49,10 +50,7 @@ export default {
   },
   methods: {
     closeDialog() {
-      this.$store.commit('app/set', {
-        key: 'regionSwitcherVisible',
-        value: false,
-      })
+      useAppStore().set('regionSwitcherVisible', false)
     },
   },
 }

@@ -1,7 +1,7 @@
 <template>
   <a
     class="tw:flex tw:items-center tw:justify-between tw:gap-4 tw:rounded-lg tw:border tw:border-solid tw:border-neutral-variant-50 tw:px-2 tw:py-1 tw:text-neutral-10! tw:no-underline tw:dark:border-neutral-variant-60 tw:dark:text-neutral-90! tw:xl:px-4 tw:xl:py-2"
-    :title="$t('openLink')"
+    :title="t('openLink')"
     :href="generatedUrl"
     target="_blank"
     :class="[
@@ -44,6 +44,7 @@
 
 <script>
 import { mdiOpenInNew } from '@mdi/js'
+import { useLinksStore } from '~/stores/links'
 
 export default {
   props: {
@@ -57,6 +58,10 @@ export default {
       required: false,
       default: null,
     },
+  },
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    return { t }
   },
   data: () => ({
     mdiOpenInNew,
@@ -75,9 +80,11 @@ export default {
     },
   },
   mounted() {
-    this.$store.dispatch('links/get', this.linkId).then((link) => {
-      this.link = link
-    })
+    useLinksStore()
+      .get(this.linkId)
+      .then((link) => {
+        this.link = link
+      })
   },
 }
 </script>

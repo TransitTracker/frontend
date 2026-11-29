@@ -27,7 +27,7 @@ export default {
   computed: {
     properties() {
       return Object.entries(FIELDS_DEFINITIONS)
-        .filter(([key, value]) => value.group === this.group)
+        .filter(([_key, value]) => value.group === this.group)
         .reduce((acc, [key, value]) => {
           acc[key] = value
           return acc

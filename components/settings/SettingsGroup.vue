@@ -20,11 +20,9 @@
 
 <script>
 import { mdiArrowRight } from '@mdi/js'
+import { useAppStore } from '~/stores/app'
 
 export default {
-  data: () => ({
-    mdiArrowRight,
-  }),
   props: {
     title: {
       type: String,
@@ -41,12 +39,12 @@ export default {
       default: null,
     },
   },
+  data: () => ({
+    mdiArrowRight,
+  }),
   methods: {
     navigateToView() {
-      this.$store.commit('app/set', {
-        key: 'settingsView',
-        value: this.newView,
-      })
+      useAppStore().set('settingsView', this.newView)
     },
   },
 }

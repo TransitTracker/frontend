@@ -1,16 +1,25 @@
 import Echo from 'laravel-echo'
-// eslint-disable-next-line no-unused-vars
 import Pusher from 'pusher-js'
 
-export default (context, inject) => {
+export default defineNuxtPlugin(() => {
+  if (typeof window !== 'undefined') {
+    window.Pusher = Pusher
+  }
+
+  const config = useRuntimeConfig().public
+
   const laravelEcho = new Echo({
     broadcaster: 'pusher',
-    key: process.env.wsKey,
-    wsHost: process.env.wsHost,
+    key: config.wsKey,
+    wsHost: config.wsHost,
     forceTLS: true,
     disableStats: true,
     enabledTransports: ['ws', 'wss'],
   })
 
-  inject('echo', laravelEcho)
-}
+  return {
+    provide: {
+      echo: laravelEcho,
+    },
+  }
+})

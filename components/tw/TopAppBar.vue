@@ -4,7 +4,7 @@
   >
     <NuxtLink
       class="tw:group tw:relative tw:-mx-2 tw:-my-2 tw:flex tw:items-center tw:gap-4 tw:px-2 tw:py-2 tw:text-white! tw:no-underline tw:focus:outline-hidden tw:dark:text-neutral-90! tw:md:-mr-4 tw:md:pr-4"
-      :to="localePath('/')"
+      :to="$localePath('/')"
     >
       <div
         class="tw:absolute tw:inset-0 tw:h-full tw:w-full tw:rounded-full tw:bg-transparent tw:transition-colors tw:group-hover:bg-white/8 tw:group-focus:bg-white/12 tw:dark:group-hover:bg-primary-20/8 tw:dark:group-focus:bg-primary-20/12"
@@ -52,6 +52,9 @@
 
 <script>
 import { mdiBell, mdiCog, mdiCity } from '@mdi/js'
+import { useAppStore } from '~/stores/app'
+import { useRegionsStore } from '~/stores/regions'
+import { useSettingsStore } from '~/stores/settings'
 
 export default {
   data: () => ({
@@ -61,32 +64,26 @@ export default {
   }),
   computed: {
     dataIsLoaded() {
-      return this.$store.state.app.dataIsLoaded
+      return useAppStore().dataIsLoaded
     },
     region() {
-      return this.$store.state.regions.data[
-        this.$route.params.region || this.$store.state.settings.currentRegion
+      return useRegionsStore().data[
+        this.$route.params.region || useSettingsStore().currentRegion
       ]?.name
     },
     settingsLang() {
-      return this.$store.state.settings.lang
+      return useSettingsStore().lang
     },
   },
   methods: {
     openAlerts() {
-      this.$store.commit('app/set', { key: 'alertsView', value: 'index' })
+      useAppStore().set('alertsView', 'index')
     },
     openRegionSwitcher() {
-      this.$store.commit('app/set', {
-        key: 'regionSwitcherVisible',
-        value: true,
-      })
+      useAppStore().set('regionSwitcherVisible', true)
     },
     openSettings() {
-      this.$store.commit('app/set', {
-        key: 'settingsView',
-        value: 'index',
-      })
+      useAppStore().set('settingsView', 'index')
     },
     switchLanguage() {
       this.$i18n.setLocale(this.settingsLang === 'en' ? 'fr' : 'en')

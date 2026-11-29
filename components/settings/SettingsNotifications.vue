@@ -5,28 +5,28 @@
       class="tw:flex tw:flex-col tw:items-center tw:gap-2 tw:text-center"
     >
       <TwIcon class="tw:h-12! tw:w-12!" :path="mdiBellRing" />
-      <h2>{{ $t('heading') }}</h2>
-      <p>{{ $t('description') }}</p>
+      <h2>{{ t('heading') }}</h2>
+      <p>{{ t('description') }}</p>
       <div
         v-if="permissionState === 'denied'"
         class="tw:rounded-xl tw:bg-error-40 tw:p-4 tw:text-white tw:dark:bg-error-80 tw:dark:text-error-20"
       >
-        <b>{{ $t('permissionDenied') }}</b>
-        <p class="tw:mb-0!">{{ $t('permissionDeniedHelp') }}</p>
+        <b>{{ t('permissionDenied') }}</b>
+        <p class="tw:mb-0!">{{ t('permissionDeniedHelp') }}</p>
       </div>
       <TwFilledButton with-icon :disabled="isLoading" @click="subscribe">
         <TwIcon
           :path="isLoading ? mdiLoading : mdiBellPlus"
           :class="[isLoading && 'tw:animate-spin']"
         />
-        {{ $t('subscribe') }}
+        {{ t('subscribe') }}
       </TwFilledButton>
       <small
         class="tw:max-w-60 tw:text-sm tw:text-neutral-variant-30 tw:dark:text-neutral-variant-80"
       >
-        {{ $t('unsubscribeAtAnyMoment') }}
+        {{ t('unsubscribeAtAnyMoment') }}
       </small>
-      <img :src="imageUrl" class="tw:mt-8 tw:w-11/12" :alt="$t('exampleAlt')" />
+      <img :src="imageUrl" class="tw:mt-8 tw:w-11/12" :alt="t('exampleAlt')" />
     </div>
     <div v-if="pushSubscriptionUuid" class="tw:space-y-4">
       <div
@@ -35,10 +35,10 @@
       >
         <div class="tw:flex tw:items-center tw:gap-2">
           <TwIcon :path="mdiCheckCircle" class="tw:shrink-0" />
-          <span>{{ $t('activeSubscription') }}</span>
+          <span>{{ t('activeSubscription') }}</span>
         </div>
         <TwTextButton color="onSecondary" @click="unsubscribe">
-          {{ $t('unsubscribe') }}
+          {{ t('unsubscribe') }}
         </TwTextButton>
       </div>
       <div class="tw:flex tw:items-center tw:gap-2">
@@ -46,16 +46,16 @@
           :class="[isLoading && 'tw:animate-spin']"
           :path="isLoading ? mdiSync : mdiCloudCheck"
         />
-        {{ $t(isLoading ? 'syncinc' : 'synced') }}
+        {{ t(isLoading ? 'syncinc' : 'synced') }}
       </div>
-      <SettingsGroup :title="$t('generalNews')" class="tw:mt-8!">
+      <SettingsGroup :title="t('generalNews')" class="tw:mt-8!">
         <div
           class="tw:col-span-full tw:flex tw:items-center tw:justify-between tw:gap-4"
         >
           <p
             class="tw:mb-0! tw:text-sm tw:text-neutral-variant-10 tw:dark:text-neutral-variant-90"
           >
-            {{ $t('generalNewsDesc') }}
+            {{ t('generalNewsDesc') }}
           </p>
           <TwSwitch
             id="generalNews"
@@ -66,8 +66,8 @@
         </div>
       </SettingsGroup>
       <SettingsGroup
-        :title="$t('newVehicleNotification')"
-        :description="$t('newVehicleNotificationDesc')"
+        :title="t('newVehicleNotification')"
+        :description="t('newVehicleNotificationDesc')"
       >
         <TwDetails
           v-for="region in regions"
@@ -92,17 +92,25 @@
               </p>
               <br />
               <small
+                v-if="
+                  region.agencies.filter(({ slug }) =>
+                    selectedAgencies.includes(slug),
+                  ).length
+                "
                 class="tw:text-sm tw:text-neutral-variant-30 tw:dark:text-neutral-variant-80"
               >
                 {{
-                  $tc(
+                  t(
                     'selectedAgenciesCount',
+                    {
+                      n: region.agencies.filter(({ slug }) =>
+                        selectedAgencies.includes(slug),
+                      ).length,
+                      total: region.agencies.length,
+                    },
                     region.agencies.filter(({ slug }) =>
                       selectedAgencies.includes(slug),
                     ).length,
-                    {
-                      total: region.agencies.length,
-                    },
                   )
                 }}
               </small>
@@ -130,7 +138,13 @@
                   v-if="agenciesStats[agency.slug]"
                   class="tw:block tw:text-sm tw:text-neutral-variant-30 tw:dark:text-neutral-variant-80"
                 >
-                  {{ $tc('newVehiclesPerWeek', agenciesStats[agency.slug]) }}
+                  {{
+                    t(
+                      'newVehiclesPerWeek',
+                      { n: agenciesStats[agency.slug] },
+                      agenciesStats[agency.slug],
+                    )
+                  }}
                 </small>
               </p>
               <TwSwitch
@@ -150,7 +164,7 @@
       class="tw:flex tw:gap-4 tw:rounded-xl tw:bg-error-40 tw:p-4 tw:text-white tw:dark:bg-error-80 tw:dark:text-error-20"
     >
       <TwIcon :path="mdiBellCancel" class="tw:h-12! tw:w-12!" />
-      {{ $t('notificationsUnsupported') }}
+      {{ t('notificationsUnsupported') }}
     </div>
   </div>
 </template>
@@ -169,8 +183,15 @@ import {
   mdiBellCancel,
 } from '@mdi/js'
 import { urlBase64ToUint8Array } from '~/utils/push'
+import { useAppStore } from '~/stores/app'
+import { useRegionsStore } from '~/stores/regions'
+import { useSettingsStore } from '~/stores/settings'
 
 export default {
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    return { t }
+  },
   data: () => ({
     mdiBellRing,
     mdiCloudCheck,
@@ -195,21 +216,21 @@ export default {
   }),
   computed: {
     currentRegion() {
-      return this.$store.state.settings.currentRegion
+      return useSettingsStore().currentRegion
     },
     pushSubscriptionUuid() {
-      return this.$store.state.settings.pushSubscriptionUuid
+      return useSettingsStore().pushSubscriptionUuid
     },
     regions() {
-      return this.$store.state.regions.data
+      return useRegionsStore().data
     },
     imageUrl() {
       return `/img/screenshots/push-${this.$i18n.locale}-${
-        this.$store.state.app.darkMode ? 'dark' : 'light'
+        useAppStore().darkMode ? 'dark' : 'light'
       }.webp`
     },
     notificationsSupported() {
-      return 'Notification' in window
+      return typeof window !== 'undefined' && 'Notification' in window
     },
   },
   mounted() {
@@ -266,7 +287,7 @@ export default {
           isFrench: this.$i18n.locale === 'fr',
         })
 
-        this.$set(this.profile, 'generalNews', data.data.generalNews)
+        this.profile.generalNews = data.data.generalNews
         this.profileAgenciesCount = data.data.newVehicle.agencies.length
       } catch (error) {
         if (error.response?.status === 429) {
@@ -296,7 +317,7 @@ export default {
       }
 
       this.profile = data.data
-      this.$set(this.profile, 'generalNews', data.data.generalNews)
+      this.profile.generalNews = data.data.generalNews
       this.selectedAgencies = data.data.newVehicle.agencies
       this.isLoading = false
 
@@ -316,7 +337,9 @@ export default {
 
         const pushSubscription = await registration.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(process.env.vapidKey),
+          applicationServerKey: urlBase64ToUint8Array(
+            useRuntimeConfig().public.vapidKey,
+          ),
         })
         this.checkPermissionState()
 
@@ -326,10 +349,7 @@ export default {
         })
         this.loadProfile(data)
 
-        this.$store.commit('settings/set', {
-          setting: 'pushSubscriptionUuid',
-          value: this.profile.uuid,
-        })
+        useSettingsStore().set('pushSubscriptionUuid', this.profile.uuid)
 
         setTimeout(() => {
           this.isLoading = false
@@ -359,10 +379,7 @@ export default {
           },
         })
 
-        this.$store.commit('settings/set', {
-          setting: 'pushSubscriptionUuid',
-          value: null,
-        })
+        useSettingsStore().set('pushSubscriptionUuid', null)
 
         this.profile = {}
         this.selectedAgencies = []
@@ -392,7 +409,7 @@ export default {
       "permissionDeniedHelp": "Your browser is refusing push notifications, you may have blocked this option. Please check your browser settings.",
       "subscribe": "Subscribe",
       "unsubscribeAtAnyMoment": "You can unsubscribe at any time from this menu.",
-      "exampleAlt": "Example of notification for new vehicles. Has a title 'New bus! 4658 | TTC', a description '4658 has appeared for this first time, on route 512' and a link to the track the bus in the bus.",
+      "exampleAlt": "Example of notification for new vehicles. Has a title 'New bus! 4658 {'|'} TTC', a description '4658 has appeared for this first time, on route 512' and a link to the track the bus in the bus.",
       "activeSubscription": "Active subscription",
       "unsubscribe": "Unsubscribe",
       "syncinc": "Synchronization in progress",
@@ -401,8 +418,8 @@ export default {
       "generalNewsDesc": "Information on Transit Tracker such as updates and new agencies",
       "newVehicleNotification": "New vehicles",
       "newVehicleNotificationDesc": "Be notified when a new vehicle is activated for your selected agencies",
-      "selectedAgenciesCount": " | Subscribed to one agency | Subscribed to {n} agencies",
-      "newVehiclesPerWeek": " | One new vehicle this week | {n} new vehicles this week",
+      "selectedAgenciesCount": "Subscribed to one agency | Subscribed to {n} agencies",
+      "newVehiclesPerWeek": "One new vehicle this week | {n} new vehicles this week",
       "notificationsUnsupported": "Push notifications are not available in your browser"
     },
     "fr": {
@@ -412,7 +429,7 @@ export default {
       "permissionDeniedHelp": "Votre navigateur refuse les notifications push, vous avez peut-être bloqué cette option. Veuillez vérifier les paramètres de votre navigateur.",
       "subscribe": "S'abonner",
       "unsubscribeAtAnyMoment": "Vous pouvez vous désinscrire à tout moment depuis ce menu.",
-      "exampleAlt": "Exemple de notification pour les nouveaux véhicules. Le titre est « Nouveau bus! 4658 | TTC », la description est « 4658 est apparu pour la première fois, sur la ligne 512 » et un lien permet de suivre le bus dans le bus.",
+      "exampleAlt": "Exemple de notification pour les nouveaux véhicules. Le titre est « Nouveau bus! 4658 {'|'} TTC », la description est « 4658 est apparu pour la première fois, sur la ligne 512 » et un lien permet de suivre le bus dans le bus.",
       "activeSubscription": "Abonnement actif",
       "unsubscribe": "Se désabonner",
       "syncinc": "Synchronisation en cours",
@@ -421,8 +438,8 @@ export default {
       "generalNewsDesc": "Informations sur Transit Tracker telles que les mises à jour et les nouvelles agences",
       "newVehicleNotification": "Nouveaux véhicules",
       "newVehicleNotificationDesc": "Soyez averti lorsqu'un nouveau véhicule est activé pour vos agences sélectionnées",
-      "selectedAgenciesCount": " | Abonné à une agence | Abonné à {n} agences",
-      "newVehiclesPerWeek": " | Un nouveau véhicule cette semaine | {n} nouveaux véhicules cette semaine",
+      "selectedAgenciesCount": "Abonné à une agence | Abonné à {n} agences",
+      "newVehiclesPerWeek": "Un nouveau véhicule cette semaine | {n} nouveaux véhicules cette semaine",
       "notificationsUnsupported": "Les notifications poussées ne sont pas disponibles dans votre navigateur"
     }
   }

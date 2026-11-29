@@ -67,7 +67,7 @@ export default {
       this.calculateTimeAgo()
     }, 10000)
   },
-  destroyed() {
+  unmounted() {
     clearInterval(this.timer)
   },
   methods: {

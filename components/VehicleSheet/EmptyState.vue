@@ -22,11 +22,11 @@
     <!-- eslint-disable vue/no-v-html -->
     <h1
       class="tw:text-sm tw:font-medium tw:leading-snug tw:md:text-[1.75rem] tw:md:font-normal tw:md:leading-9"
-      v-html="$t('title')"
+      v-html="t('title')"
     ></h1>
     <!-- eslint-enable vue/no-v-html -->
     <p class="tw:hidden tw:font-medium tw:leading-6 tw:md:inline">
-      {{ $t('body') }}
+      {{ t('body') }}
     </p>
   </aside>
 </template>
@@ -35,6 +35,10 @@
 import { mdiArrowRight, mdiChevronDown } from '@mdi/js'
 
 export default {
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    return { t }
+  },
   data: () => ({
     mdiArrowRight,
     mdiChevronDown,

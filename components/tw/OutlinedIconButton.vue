@@ -2,7 +2,7 @@
   <button
     class="tw:group tw:relative tw:flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full tw:border tw:border-solid tw:focus:outline-hidden"
     :class="[buttonClasses]"
-    @click="$emit('click')"
+    @click="$emit('click', $event)"
   >
     <div
       class="tw:absolute tw:inset-0 tw:h-full tw:w-full tw:rounded-full tw:bg-transparent tw:transition-colors tw:duration-200"
@@ -21,6 +21,7 @@ export default {
       default: null,
     },
   },
+  emits: ['click'],
   computed: {
     buttonClasses() {
       switch (this.color) {

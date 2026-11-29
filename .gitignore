@@ -68,6 +68,8 @@ typings/
 
 # nuxt.js build output
 .nuxt
+.output
+.data
 
 # Nuxt generate
 dist
@@ -84,6 +86,8 @@ dist
 
 # Service worker
 sw.*
+public/sw.js
+public/workbox-*.js
 
 # macOS
 .DS_Store

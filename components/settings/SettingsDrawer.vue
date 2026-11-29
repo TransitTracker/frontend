@@ -1,7 +1,7 @@
 <template>
   <TwSideSheet
     :show-back-button="view !== 'index'"
-    :title="$t(view)"
+    :title="view ? t(view) : ''"
     :is-active="!!view"
     @back="view = 'index'"
     @close="view = false"
@@ -12,30 +12,30 @@
       class="tw:flex tw:flex-col tw:gap-6 tw:min-h-full"
     >
       <SettingsPwa />
-      <SettingsGroup :title="$t('language')">
+      <SettingsGroup :title="t('language')">
         <SettingsItem value="en" setting="lang">English</SettingsItem>
         <SettingsItem value="fr" setting="lang">Français</SettingsItem>
       </SettingsGroup>
       <SettingsGroup
         v-if="dataIsLoaded"
-        :title="$t('notifications')"
+        :title="t('notifications')"
         :description="
-          notificationState !== 'unsupported' && $t('notificationsDesc')
+          notificationState !== 'unsupported' ? t('notificationsDesc') : null
         "
-        :new-view="notificationState !== 'unsupported' && 'notifications'"
+        :new-view="notificationState !== 'unsupported' ? 'notifications' : null"
       >
         <div
           v-if="notificationState === 'unsupported'"
           class="tw:col-span-full tw:flex tw:items-center tw:gap-x-2"
         >
           <TwIcon :path="mdiAlertCircle" />
-          {{ $t('notificationsUnsupported') }}
+          {{ t('notificationsUnsupported') }}
         </div>
       </SettingsGroup>
       <SettingsGroup
         v-if="dataIsLoaded"
-        :title="$t('hiddenAgencies')"
-        :description="$t('hiddenAgenciesDesc')"
+        :title="t('hiddenAgencies')"
+        :description="t('hiddenAgenciesDesc')"
         new-view="hiddenAgencies"
       >
         <div class="tw:col-span-full tw:flex tw:items-center tw:gap-x-2">
@@ -51,69 +51,75 @@
                 : 'tw:text-error-40 tw:dark:text-error-80',
             ]"
           />
-          {{ $tc('hiddenAgenciesQuantity', settings.hiddenAgencies.length) }}
+          {{
+            t(
+              'hiddenAgenciesQuantity',
+              { count: settings.hiddenAgencies.length },
+              settings.hiddenAgencies.length,
+            )
+          }}
         </div>
       </SettingsGroup>
       <SettingsGroup
-        :title="$t('autoRefresh')"
-        :description="$t('autoRefreshDesc')"
+        :title="t('autoRefresh')"
+        :description="t('autoRefreshDesc')"
       >
         <SettingsItem :icon="mdiSync" :value="true" setting="autoRefresh">
-          {{ $t('autoRefreshOn') }}
+          {{ t('autoRefreshOn') }}
         </SettingsItem>
         <SettingsItem :icon="mdiSyncOff" :value="false" setting="autoRefresh">
-          {{ $t('autoRefreshOff') }}
+          {{ t('autoRefreshOff') }}
         </SettingsItem>
       </SettingsGroup>
-      <SettingsGroup :title="$t('theme')">
+      <SettingsGroup :title="t('theme')">
         <SettingsItem
           :icon="mdiWhiteBalanceSunny"
           value="light"
           setting="theme"
         >
-          {{ $t('themeLight') }}
+          {{ t('themeLight') }}
         </SettingsItem>
         <SettingsItem :icon="mdiWeatherNight" value="dark" setting="theme">
-          {{ $t('themeDark') }}
+          {{ t('themeDark') }}
         </SettingsItem>
         <SettingsItem
           :icon="mdiMonitor"
           value="system"
           setting="theme"
-          :description="$t('themeSystemDesc')"
+          :description="t('themeSystemDesc')"
         >
-          {{ $t('themeSystem') }}
+          {{ t('themeSystem') }}
         </SettingsItem>
       </SettingsGroup>
-      <SettingsGroup :title="$t('grouping')" :description="$t('groupingDesc')">
+      <SettingsGroup :title="t('grouping')" :description="t('groupingDesc')">
         <SettingsItem :icon="mdiMenu" :value="null" setting="tableGroupBy">
-          {{ $t('noGrouping') }}
+          {{ t('noGrouping') }}
         </SettingsItem>
         <SettingsItem
           :icon="mdiFormatListGroup"
           value="properties.agencyId"
           setting="tableGroupBy"
         >
-          {{ $t('groupByAgency') }}
+          {{ t('groupByAgency') }}
         </SettingsItem>
       </SettingsGroup>
       <SettingsGroup
-        :title="$t('listColumns')"
+        :title="t('listColumns')"
         new-view="listColumns"
-        :description="$t('listColumnsDesc')"
+        :description="t('listColumnsDesc')"
       />
-      <SettingsGroup :title="$t('defaultScreen')">
+      <SettingsGroup :title="t('defaultScreen')">
         <SettingsItem :icon="mdiCloseCircleOutline" value="no" setting="launch">
-          {{ $t('noRedirect') }}
+          {{ t('noRedirect') }}
         </SettingsItem>
         <SettingsItem :icon="mdiInformationOutline" value="/" setting="launch">
-          {{ $t('app.tabInfo') }}
+          {{ t('app.tabInfo') }}
         </SettingsItem>
         <SettingsItem :icon="mdiMapOutline" value="/map" setting="launch">
-          {{ $t('app.tabMap') }}
+          {{ t('app.tabMap') }}
         </SettingsItem>
         <SettingsItem :icon="msTableOutline" value="/table" setting="launch">
-          {{ $t('app.tabTable') }}
+          {{ t('app.tabTable') }}
         </SettingsItem>
       </SettingsGroup>
       <div class="tw:grow"></div>
@@ -126,7 +132,7 @@
         />
         <img src="/img/logo-white.svg" class="tw:h-10" />
         <h3 class="tw:font-medium">
-          {{ $t('about') }}
+          {{ t('about') }}
           <span class="tw:font-heading">Transit&nbsp;Tracker</span>
         </h3>
       </button>
@@ -138,7 +144,7 @@
       <SettingsHiddenAgencies />
     </div>
     <div v-else-if="view === 'listColumns'" ref="listColumns">
-      <p class="tw:mb-2 tw:text-sm">{{ $t('listColumnsDesc') }}</p>
+      <p class="tw:mb-2 tw:text-sm">{{ t('listColumnsDesc') }}</p>
       <SettingsTableColumns />
     </div>
     <div v-else-if="view === 'about'" ref="about">
@@ -173,8 +179,14 @@ import {
   mdiCheckCircle,
   mdiAlertCircle,
 } from '@mdi/js'
+import { useAppStore } from '~/stores/app'
+import { useSettingsStore } from '~/stores/settings'
 
 export default {
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    return { t }
+  },
   data: () => ({
     mdiArrowRight,
     mdiBell,
@@ -202,28 +214,28 @@ export default {
   }),
   computed: {
     dataIsLoaded() {
-      return this.$store.state.app.dataIsLoaded
+      return useAppStore().dataIsLoaded
     },
     pwa() {
-      return this.$store.state.app
+      return useAppStore()
     },
     settings() {
-      return this.$store.state.settings
+      return useSettingsStore()
     },
     view: {
       get() {
-        return this.$store.state.app.settingsView
+        return useAppStore().settingsView
       },
       set(newView) {
-        this.$store.commit('app/set', { key: 'settingsView', value: newView })
+        useAppStore().set('settingsView', newView)
       },
     },
     notificationState() {
-      if (!('Notification' in window)) {
+      if (typeof window === 'undefined' || !('Notification' in window)) {
         return 'unsupported'
       }
 
-      if (this.$store.state.settings.pushSubscriptionUuid) {
+      if (useSettingsStore().pushSubscriptionUuid) {
         return 'activated'
       }
 
@@ -231,8 +243,10 @@ export default {
     },
   },
   watch: {
-    view(oldView, newView) {
-      this.$refs[newView]?.scrollIntoView()
+    view(newView) {
+      if (typeof newView === 'string') {
+        this.$refs[newView]?.scrollIntoView()
+      }
     },
   },
 }

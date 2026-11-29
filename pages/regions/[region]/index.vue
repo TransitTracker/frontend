@@ -1,3 +1,57 @@
+<script setup>
+import { useRegionsStore } from '~/stores/regions'
+
+definePageMeta({
+  middleware: 'load-data',
+})
+
+const { t, locale } = useI18n({ useScope: 'local' })
+const route = useRoute()
+const config = useRuntimeConfig().public
+const regionsStore = useRegionsStore()
+
+useHead(() => {
+  const region = regionsStore.data[route.params.region] || {}
+  return {
+    title: region.name,
+    meta: [
+      {
+        name: 'description',
+        content: region.metaDescription,
+      },
+      {
+        name: 'twitter:title',
+        content: region.name,
+      },
+      {
+        name: 'twitter:description',
+        content: region.metaDescription,
+      },
+      {
+        name: 'twitter:image',
+        content: `${config.imageKit}/tr:n-o_tw_${locale.value}:n-t_tw,ot-${
+          locale.value === 'en' ? 'Discover' : 'D%C3%A9couvrez'
+        }%20${region.name}/${region.image || 'default.jpg'}`,
+      },
+      {
+        property: 'og:title',
+        content: region.name,
+      },
+      {
+        property: 'og:description',
+        content: region.metaDescription,
+      },
+      {
+        property: 'og:image',
+        content: `${config.imageKit}/tr:n-o_fb_${locale.value}:n-t_fb,ot-${
+          locale.value === 'en' ? 'Discover' : 'D%C3%A9couvrez'
+        }%20${region.name}/${region.image || 'default.jpg'}`,
+      },
+    ],
+  }
+})
+</script>
+
 <template>
   <div
     class="tw:flex tw:min-h-screen tw:flex-col tw:bg-neutral-99 tw:dark:bg-neutral-10"
@@ -24,7 +78,7 @@
           <div
             v-if="region.credits"
             class="tw:mb-2 tw:flex tw:max-w-md tw:items-center tw:gap-1.5 tw:rounded-full tw:bg-black/40 tw:px-3 tw:py-1 tw:text-xs tw:text-white tw:backdrop-blur-xs tw:dark:bg-black/50 tw:[&_a]:font-medium tw:[&_a]:text-white tw:[&_a]:underline tw:[&_a]:focus-visible:outline-2 tw:[&_a]:focus-visible:outline-offset-2 tw:[&_a]:focus-visible:outline-white"
-            :title="$t('photoCreditsTitle')"
+            :title="t('photoCreditsTitle')"
           >
             <TwIcon
               :path="mdiCameraOutline"
@@ -47,13 +101,13 @@
           <h2
             class="tw:text-xl tw:font-medium tw:md:text-[2rem] tw:md:leading-10"
           >
-            {{ $tc('vehicleTotal', totalCount) }}
+            {{ t('vehicleTotal', { n: totalCount }, totalCount) }}
           </h2>
           <p
             v-if="loadedTimes.length"
             class="tw:mt-1 tw:text-sm tw:text-neutral-variant-30 tw:dark:text-neutral-variant-80"
           >
-            {{ $t('dataUpdated') }}
+            {{ t('dataUpdated') }}
             <TwTimeAgo :timestamp="loadedTimes" :show-late="false" />
           </p>
         </div>
@@ -68,27 +122,27 @@
       <!-- Three Main Action Cards (Main Feature of the Page) -->
       <div class="tw:my-6 tw:grid tw:grid-cols-1 tw:gap-4 tw:md:grid-cols-3">
         <TwHomeActionCard
-          :to="localePath(`/regions/${regionSlug}/map`)"
-          :title="$t('viewMap')"
-          :description="$t('viewMapDesc')"
+          :to="$localePath(`/regions/${regionSlug}/map`)"
+          :title="t('viewMap')"
+          :description="t('viewMapDesc')"
           :icon="mdiMap"
-          :action-text="$t('exploreNow')"
+          :action-text="t('exploreNow')"
           color="primary"
         />
         <TwHomeActionCard
-          :to="localePath(`/regions/${regionSlug}/table`)"
-          :title="$t('viewList')"
-          :description="$t('viewListDesc')"
+          :to="$localePath(`/regions/${regionSlug}/table`)"
+          :title="t('viewList')"
+          :description="t('viewListDesc')"
           :icon="mdiTable"
-          :action-text="$t('exploreNow')"
+          :action-text="t('exploreNow')"
           color="outlined"
         />
         <TwHomeActionCard
-          :to="localePath(`/regions/${regionSlug}/download`)"
-          :title="$t('openDownloads')"
-          :description="$t('openDownloadsDesc')"
+          :to="$localePath(`/regions/${regionSlug}/download`)"
+          :title="t('openDownloads')"
+          :description="t('openDownloadsDesc')"
           :icon="mdiDownload"
-          :action-text="$t('openDownload')"
+          :action-text="t('openDownload')"
           color="outlined"
         />
       </div>
@@ -101,10 +155,10 @@
         <template #summary>
           <div class="tw:flex tw:items-center tw:gap-4">
             <TwOutlinedIconButton
-              class="tw:h-8! tw:w-8! tw:p-1 tw:shrink-0"
-              :title="$t('manageAgencies')"
-              :aria-label="$t('manageAgencies')"
-              @click.native="openSettings()"
+              class="tw:h-8! tw:w-8! tw:shrink-0 tw:p-1"
+              :title="t('manageAgencies')"
+              :aria-label="t('manageAgencies')"
+              @click="openSettings()"
             >
               <TwIcon :path="mdiTune" class="tw:h-4! tw:w-4!" />
             </TwOutlinedIconButton>
@@ -112,29 +166,37 @@
               class="tw:text-base tw:font-medium tw:text-neutral-10 tw:dark:text-neutral-90"
             >
               {{
-                $tc(
+                t(
                   'visibleAgencies',
-                  missingAgenciesCount > 0
-                    ? 0
-                    : Math.min(activeAgencies.length, 2),
                   {
                     visible: activeAgencies.length,
                     total: allRegionAgencies.length,
                   },
+                  missingAgenciesCount > 0
+                    ? 0
+                    : Math.min(activeAgencies.length, 2),
                 )
               }}
-              {{ $tc('missingAgencies', missingAgenciesCount) }}
+              <template v-if="missingAgenciesCount">
+                {{
+                  t(
+                    'missingAgencies',
+                    { n: missingAgenciesCount },
+                    missingAgenciesCount,
+                  )
+                }}
+              </template>
             </span>
           </div>
         </template>
 
-        <div class="tw:pt-4 tw:space-y-4">
+        <div class="tw:space-y-4 tw:pt-4">
           <TwChip
             v-if="missingAgenciesCount"
             :icon="mdiEyeCheck"
-            @click.native="makeAllVisible"
+            @click="makeAllVisible"
           >
-            {{ $t('addAllAgencies') }}
+            {{ t('addAllAgencies') }}
           </TwChip>
 
           <!-- Merged Agency Badges and Licenses -->
@@ -151,7 +213,7 @@
           <p
             class="tw:text-xs tw:text-neutral-variant-30 tw:dark:text-neutral-variant-80"
           >
-            {{ $t('creditsBody') }}
+            {{ t('creditsBody') }}
           </p>
         </div>
       </TwDetails>
@@ -166,10 +228,16 @@
           :path="mdiBusMultiple"
         />
         <p class="tw:max-w-prose tw:text-3xl tw:font-bold tw:leading-tight">
-          {{ $t('emptyTitle', { region: region.name }) }}
+          {{ t('emptyTitle', { region: region.name }) }}
         </p>
         <p class="tw:mt-3 tw:max-w-2xl">
-          {{ $tc('emptyDescription', allRegionAgencies.length) }}
+          {{
+            t(
+              'emptyDescription',
+              { n: allRegionAgencies.length },
+              allRegionAgencies.length,
+            )
+          }}
         </p>
         <TwFilledButton
           with-icon
@@ -178,19 +246,19 @@
           @click="makeAllVisible"
         >
           <TwIcon :path="mdiPlus" />
-          {{ $t('addAllAgencies') }}
+          {{ t('addAllAgencies') }}
         </TwFilledButton>
       </div>
 
       <!-- Change region -->
       <section class="tw:mt-8">
         <h2 class="tw:font-heading tw:text-xl tw:font-medium tw:md:text-2xl">
-          {{ $t('changeRegionTitle') }}
+          {{ t('changeRegionTitle') }}
         </h2>
         <p
           class="tw:text-sm tw:text-neutral-variant-30 tw:dark:text-neutral-variant-80"
         >
-          {{ $t('changeRegionSubtitle') }}
+          {{ t('changeRegionSubtitle') }}
         </p>
         <TwRegionGrid
           :regions="regions"
@@ -203,12 +271,12 @@
 
       <section class="tw:mt-8">
         <h2 class="tw:font-heading tw:text-xl tw:font-medium tw:md:text-2xl">
-          {{ $t('moreTitle') }}
+          {{ t('moreTitle') }}
         </h2>
         <p
           class="tw:text-sm tw:text-neutral-variant-30 tw:dark:text-neutral-variant-80"
         >
-          {{ $t('moreSubtitle') }}
+          {{ t('moreSubtitle') }}
         </p>
 
         <div
@@ -217,22 +285,22 @@
           <TwResourceCard
             v-if="regionSlug === 'mtl'"
             href="https://vin.transittracker.ca"
-            :title="$t('exoVinTitle')"
-            :description="$t('exoVinDesc')"
+            :title="t('exoVinTitle')"
+            :description="t('exoVinDesc')"
             :icon="mdiBusWrench"
             size="sm"
           />
           <TwResourceCard
             href="https://docs.google.com/forms/d/e/1FAIpQLSecgmVPlQUGiAT4dXu4yv6i0UKtSpJfEFw_98lvoT-hqnVbSQ/viewform?usp=sf_link"
-            :title="$t('submitPicturesTitle')"
-            :description="$t('submitPicturesDesc')"
+            :title="t('submitPicturesTitle')"
+            :description="t('submitPicturesDesc')"
             :icon="mdiCameraOutline"
             size="sm"
           />
           <TwResourceCard
             href="https://api.transittracker.ca"
-            :title="$t('apiDocsTitle')"
-            :description="$t('apiDocsDesc')"
+            :title="t('apiDocsTitle')"
+            :description="t('apiDocsDesc')"
             :icon="mdiCodeJson"
             size="sm"
           />
@@ -259,83 +327,36 @@ import {
   mdiBusWrench,
   mdiCodeJson,
 } from '@mdi/js'
+import { useAgenciesStore } from '~/stores/agencies'
+import { useAppStore } from '~/stores/app'
+import { useRegionsStore } from '~/stores/regions'
+import { useSettingsStore } from '~/stores/settings'
+import { useVehiclesStore } from '~/stores/vehicles'
 
 export default {
-  middleware: 'loadData',
-  asyncData({ params }) {
-    return {
-      regionSlug: params.region,
-      backendHost: process.env.backendHost,
-      mdiCameraOutline,
-      mdiMap,
-      mdiTable,
-      mdiDownload,
-      mdiTune,
-      mdiPlus,
-      mdiBusMultiple,
-      mdiEyeCheck,
-      mdiBusWrench,
-      mdiCodeJson,
-    }
-  },
-  data: () => ({}),
-  head() {
-    return {
-      title: this.region.name,
-      meta: [
-        {
-          hid: 'description',
-          name: 'description',
-          content: this.region.metaDescription,
-        },
-        {
-          hid: 'twitter:title',
-          name: 'twitter:title',
-          content: this.region.name,
-        },
-        {
-          hid: 'twitter:description',
-          name: 'twitter:description',
-          content: this.region.metaDescription,
-        },
-        {
-          hid: 'twitter:image',
-          name: 'twitter:image',
-          // eslint-disable-next-line prettier/prettier
-          content: `${process.env.imageKit}/tr:n-o_tw_${
-            this.$i18n.locale
-          }:n-t_tw,ot-${
-            this.$i18n.locale === 'en' ? 'Discover' : 'D%C3%A9couvrez'
-          }%20${this.region.name}/${this.region.image || 'default.jpg'}`,
-        },
-        {
-          hid: 'og:title',
-          name: 'og:title',
-          content: this.region.name,
-        },
-        {
-          hid: 'og:description',
-          name: 'og:description',
-          content: this.region.metaDescription,
-        },
-        {
-          hid: 'og:image',
-          name: 'og:image',
-          // eslint-disable-next-line prettier/prettier
-          content: `${process.env.imageKit}/tr:n-o_fb_${
-            this.$i18n.locale
-          }:n-t_fb,ot-${
-            this.$i18n.locale === 'en' ? 'Discover' : 'D%C3%A9couvrez'
-          }%20${this.region.name}/${this.region.image || 'default.jpg'}`,
-        },
-      ],
-    }
-  },
+  data: () => ({
+    mdiCameraOutline,
+    mdiMap,
+    mdiTable,
+    mdiDownload,
+    mdiTune,
+    mdiPlus,
+    mdiBusMultiple,
+    mdiEyeCheck,
+    mdiBusWrench,
+    mdiCodeJson,
+  }),
   computed: {
+    backendHost() {
+      return useRuntimeConfig().public.backendHost
+    },
+    regionSlug() {
+      return this.$route.params.region
+    },
     activeAgencies() {
-      const hiddenAgencies = this.$store.state.settings.hiddenAgencies
+      const hiddenAgencies = useSettingsStore().hiddenAgencies
 
-      return Object.values(this.$store.state.agencies.data).filter(
+      return Object.values(useAgenciesStore().data).filter(
         ({ slug, regions, isArchived }) => {
           if (regions.includes('*')) {
             return true
@@ -350,7 +371,7 @@ export default {
       )
     },
     allRegionAgencies() {
-      return Object.values(this.$store.state.agencies.data).filter(
+      return Object.values(useAgenciesStore().data).filter(
         ({ regions, isArchived }) => {
           if (regions.includes('*')) return true
           if (isArchived) return false
@@ -365,7 +386,7 @@ export default {
       )
     },
     regions() {
-      return Object.values(this.$store.state.regions.data)
+      return Object.values(useRegionsStore().data)
     },
     isOneAgencyLoading() {
       return this.activeAgencies.some(
@@ -374,13 +395,13 @@ export default {
     },
     region() {
       return (
-        this.$store.state.regions.data[this.regionSlug] || {
+        useRegionsStore().data[this.regionSlug] || {
           agencies: [],
         }
       )
     },
     vehicleCounts() {
-      return this.$store.getters['vehicles/counts']
+      return useVehiclesStore().counts
     },
     totalCount() {
       let total = 0
@@ -390,7 +411,7 @@ export default {
       return total
     },
     times() {
-      return this.$store.state.agencies.times
+      return useAgenciesStore().times
     },
     loadedTimes() {
       if (!this.activeAgencies.length) return []
@@ -402,16 +423,12 @@ export default {
   },
   methods: {
     makeAllVisible() {
-      this.$store.dispatch(
-        'settings/makeAllAgenciesVisible',
+      useSettingsStore().makeAllAgenciesVisible(
         this.allRegionAgencies.map((agency) => agency.slug),
       )
     },
     openSettings() {
-      this.$store.commit('app/set', {
-        key: 'settingsView',
-        value: 'hiddenAgencies',
-      })
+      useAppStore().set('settingsView', 'hiddenAgencies')
     },
   },
 }
@@ -432,7 +449,7 @@ export default {
     "exploreNow": "Open",
     "openDownload": "Download",
     "visibleAgencies": "{visible} of {total} agencies visible | The agency is visible | All {total} agencies are visible",
-    "missingAgencies": " | ({n} hidden) | ({n} hidden)",
+    "missingAgencies": "({n} hidden) | ({n} hidden)",
     "manageAgencies": "Manage visible agencies",
     "creditsBody": "For each agency, all intellectual property rights relating to the data belong to them. Consult their respective licenses for further information.",
     "emptyTitle": "Welcome here!",
@@ -462,7 +479,7 @@ export default {
     "exploreNow": "Ouvrir",
     "openDownload": "Télécharger",
     "visibleAgencies": "{visible} sur {total} agences visibles | L'agence est visible | Toutes les {visible} agences sont visibles",
-    "missingAgencies": " | ({n} cachée) | ({n} cachées)",
+    "missingAgencies": "({n} cachée) | ({n} cachées)",
     "manageAgencies": "Gérer les agences visibles",
     "creditsBody": "Pour chaque agence, tous les droits de propriété intellectuelle relatifs aux données leur appartiennent. Consultez les licences respectives pour plus d'informations.",
     "emptyTitle": "Bienvenue ici !",

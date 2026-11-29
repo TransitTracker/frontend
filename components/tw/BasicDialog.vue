@@ -16,7 +16,7 @@
         <TwFilledIconButton
           color="surface"
           value="submit"
-          :title="$t('close')"
+          :title="t('close')"
           class="tw:absolute! tw:right-4 tw:top-4"
         >
           <TwIcon :path="mdiClose" />
@@ -30,16 +30,16 @@
         </h2>
       </div>
       <div
-        class="tw:flex-1 tw:min-h-0 tw:overflow-y-auto tw:px-6 tw:pb-2 tw:text-sm tw:leading-5"
+        class="tw:min-h-0 tw:flex-1 tw:overflow-y-auto tw:px-6 tw:pb-2 tw:text-sm tw:leading-5"
         :class="[$slots.header || imageSrc ? 'tw:pt-4' : 'tw:pt-6']"
       >
         <slot />
       </div>
-      <div class="tw:shrink-0 tw:px-6 tw:pt-4 tw:pb-6">
+      <div class="tw:shrink-0 tw:px-6 tw:pb-6 tw:pt-4">
         <slot name="footer">
           <div class="tw:flex tw:justify-end">
             <TwTextButton type="submit">
-              {{ $t('close') }}
+              {{ t('close') }}
             </TwTextButton>
           </div>
         </slot>
@@ -53,7 +53,7 @@ import { mdiClose } from '@mdi/js'
 
 export default {
   props: {
-    value: {
+    modelValue: {
       type: Boolean,
       required: true,
     },
@@ -63,23 +63,32 @@ export default {
       default: null,
     },
   },
+  emits: ['update:modelValue'],
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    return { t }
+  },
   data: () => ({
     mdiClose,
     state: 'closed',
     closeTimer: null,
   }),
   watch: {
-    value(val) {
-      val ? this.openDialog() : this.closeDialog()
+    modelValue(val) {
+      if (val) {
+        this.openDialog()
+      } else {
+        this.closeDialog()
+      }
     },
   },
   mounted() {
     this.$refs.dialog.addEventListener('cancel', this.onNativeClose)
     this.$refs.dialog.addEventListener('close', this.onNativeClose)
   },
-  beforeDestroy() {
-    this.$refs.dialog.removeEventListener('cancel', this.onNativeClose)
-    this.$refs.dialog.removeEventListener('close', this.onNativeClose)
+  beforeUnmount() {
+    this.$refs.dialog?.removeEventListener('cancel', this.onNativeClose)
+    this.$refs.dialog?.removeEventListener('close', this.onNativeClose)
     clearTimeout(this.closeTimer)
   },
   methods: {
@@ -88,7 +97,7 @@ export default {
       this.requestClose()
     },
     requestClose() {
-      this.$emit('input', false)
+      this.$emit('update:modelValue', false)
       this.closeDialog()
     },
     openDialog() {
@@ -101,12 +110,12 @@ export default {
       this.state = 'open'
     },
     closeDialog() {
-      if (!this.$refs.dialog.open) return
+      if (!this.$refs.dialog?.open) return
       this.state = 'closing'
 
       clearTimeout(this.closeTimer)
       this.closeTimer = setTimeout(() => {
-        this.$refs.dialog.close()
+        this.$refs.dialog?.close()
         this.state = 'closed'
       }, 200)
     },

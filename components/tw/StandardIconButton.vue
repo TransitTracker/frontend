@@ -4,7 +4,7 @@
     class="tw:group tw:relative tw:flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:focus:outline-hidden"
     :class="[buttonClasses]"
     :disabled="disabled"
-    @click="$emit('click')"
+    @click="$emit('click', $event)"
   >
     <div
       class="tw:absolute tw:inset-0 tw:h-full tw:w-full tw:rounded-full tw:bg-transparent tw:transition-colors tw:duration-200"
@@ -33,6 +33,7 @@ export default {
       default: false,
     },
   },
+  emits: ['click'],
   computed: {
     buttonClasses() {
       if (this.disabled) {

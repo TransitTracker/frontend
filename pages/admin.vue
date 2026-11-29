@@ -41,6 +41,7 @@
 
 <script>
 import { mdiTooltipEdit } from '@mdi/js'
+import { useSettingsStore } from '~/stores/settings'
 
 export default {
   data: () => ({
@@ -48,15 +49,12 @@ export default {
   }),
   computed: {
     adminMode() {
-      return this.$store.state.settings.adminMode
+      return useSettingsStore().adminMode
     },
   },
   methods: {
     toggleAdmin(newState) {
-      this.$store.commit('settings/set', {
-        setting: 'adminMode',
-        value: newState,
-      })
+      useSettingsStore().set('adminMode', newState)
       window.location.reload()
     },
     addEruda() {

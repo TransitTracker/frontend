@@ -1,3 +1,28 @@
+<script setup>
+import { useRegionsStore } from '~/stores/regions'
+
+definePageMeta({
+  middleware: 'load-data',
+})
+
+const { t } = useI18n({ useScope: 'local' })
+const route = useRoute()
+const regionsStore = useRegionsStore()
+
+useHead(() => {
+  const currentRegion = regionsStore.data[route.params.region] || {}
+  return {
+    title: t('map.seoTitle', { region: currentRegion.name }),
+    meta: [
+      {
+        name: 'robots',
+        content: 'noindex',
+      },
+    ],
+  }
+})
+</script>
+
 <template>
   <div class="tt-map-container tw:bg-neutral-99 tw:dark:bg-neutral-10">
     <div id="tt-map" class="no-twp"></div>
@@ -6,15 +31,15 @@
     >
       <transition
         enter-active-class="tw:transition tw:duration-300 tw:ease-out"
-        enter-class="tw:opacity-0 tw:-translate-y-3"
+        enter-from-class="tw:opacity-0 tw:-translate-y-3"
         enter-to-class="tw:opacity-100 tw:translate-y-0"
         leave-active-class="tw:transition tw:duration-200 tw:ease-in"
-        leave-class="tw:opacity-100 tw:translate-y-0"
+        leave-from-class="tw:opacity-100 tw:translate-y-0"
         leave-to-class="tw:opacity-0 tw:-translate-y-3"
       >
         <div v-if="nextRegion" class="tw:pointer-events-auto">
           <NuxtLink
-            :to="localePath(`/regions/${nextRegion.slug}/map`)"
+            :to="$localePath(`/regions/${nextRegion.slug}/map`)"
             class="tw:no-underline"
           >
             <TwFilledButton
@@ -24,7 +49,7 @@
             >
               <TwIcon :path="mdiCity" class="tw:h-5 tw:w-5" />
               <span>
-                {{ $t('switchToRegion', { region: nextRegion.name }) }}
+                {{ t('switchToRegion', { region: nextRegion.name }) }}
               </span>
             </TwFilledButton>
           </NuxtLink>
@@ -56,10 +81,13 @@
 </template>
 
 <script>
-// eslint-disable-next-line
 import { mdiCity, mdiNavigation } from '@mdi/js'
 import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
+import { useAgenciesStore } from '~/stores/agencies'
+import { useAppStore } from '~/stores/app'
+import { useRegionsStore } from '~/stores/regions'
+import { useVehiclesStore } from '~/stores/vehicles'
 
 const defaultGeojsonShapeData = {
   type: 'Feature',
@@ -69,32 +97,9 @@ const defaultGeojsonShapeData = {
 
 export default {
   name: 'PagesRegionMap',
-  middleware: 'loadData',
-  asyncData({ params, query }) {
-    // Prepare the url for the vehicle request
-    let vehicleRequestUrl = ''
-
-    if (query.vehicle) {
-      vehicleRequestUrl = `/vehicles.geojson/${query.vehicle}`
-    }
-
-    if (query.ref && query.agency) {
-      vehicleRequestUrl = `/agencies/${query.agency}/vehicles.geojson/${query.ref}`
-    }
-
-    return {
-      regionSlug: params.region,
-      mapStyle: {
-        dark: process.env.mabboxStyleDark,
-        light: process.env.mabboxStyleLight,
-      },
-      mapAccessToken: process.env.mapboxAccessToken,
-      mdiCity,
-      mdiNavigation,
-      vehicleRequestUrl,
-    }
-  },
   data: () => ({
+    mdiCity,
+    mdiNavigation,
     map: null,
     mapReady: false,
     mapStyleReady: false,
@@ -103,39 +108,56 @@ export default {
     popup: null,
     nextRegion: null,
   }),
-  head() {
-    return {
-      title: this.$t('map.seoTitle', { region: this.currentRegion.name }),
-      meta: [
-        {
-          hid: 'robots',
-          name: 'robots',
-          content: 'noindex',
-        },
-      ],
-    }
-  },
   computed: {
+    mapStyle() {
+      const config = useRuntimeConfig().public
+      return {
+        dark: config.mapboxStyleDark,
+        light: config.mapboxStyleLight,
+      }
+    },
+    mapAccessToken() {
+      return useRuntimeConfig().public.mapboxAccessToken
+    },
+    backendHost() {
+      return useRuntimeConfig().public.backendHost
+    },
+    regionSlug() {
+      return this.$route.params.region
+    },
+    vehicleRequestUrl() {
+      const query = this.$route.query
+      if (query.vehicle) {
+        return `/vehicles.geojson/${query.vehicle}`
+      }
+      if (query.ref && query.agency) {
+        return `/agencies/${query.agency}/vehicles.geojson/${query.ref}`
+      }
+      return ''
+    },
     agencies() {
-      return this.$store.state.agencies.data
+      return useAgenciesStore().data
     },
     darkMode() {
-      return this.$store.state.app.darkMode
+      return useAppStore().darkMode
     },
     features() {
-      return this.$store.state.vehicles.features
+      return useVehiclesStore().features
     },
     selectedAgency() {
-      return this.$store.state.agencies.selection
+      return useAgenciesStore().selection
     },
     selectedVehicle() {
-      return this.$store.state.vehicles.selection
+      return useVehiclesStore().selection
+    },
+    regionsData() {
+      return useRegionsStore().data
     },
     currentRegion() {
-      return this.$store.state.regions.data[this.regionSlug] || {}
+      return this.regionsData[this.regionSlug] || {}
     },
     regionsBoxes() {
-      const data = this.$store.state.regions.data || {}
+      const data = this.regionsData || {}
       const regions = Array.isArray(data) ? data : Object.values(data)
       const features = []
 
@@ -162,7 +184,7 @@ export default {
               ],
             },
           })
-        } catch (e) {
+        } catch {
           // ignore invalid bounds
         }
       })
@@ -174,7 +196,7 @@ export default {
     },
   },
   watch: {
-    '$store.state.regions.data': {
+    regionsData: {
       deep: true,
       handler() {
         if (
@@ -187,15 +209,18 @@ export default {
         this.checkNextRegion()
       },
     },
-    agencies(value) {
-      if (!this.map || !this.mapReady) return
+    agencies: {
+      deep: true,
+      handler(value) {
+        if (!this.map || !this.mapReady) return
 
-      Object.keys(value).forEach((agencySlug) => {
-        // Create the source if it dosen't exist
-        if (!this.map.getSource(this.getMapSourceId(agencySlug))) {
-          this.addAgencyLayers(this.features[agencySlug], value[agencySlug])
-        }
-      })
+        Object.keys(value).forEach((agencySlug) => {
+          // Create the source if it doesn't exist
+          if (!this.map.getSource(this.getMapSourceId(agencySlug))) {
+            this.addAgencyLayers(this.features[agencySlug], value[agencySlug])
+          }
+        })
+      },
     },
     darkMode(value) {
       if (!this.mapReady) return
@@ -232,7 +257,7 @@ export default {
       },
     },
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.mapReady = false
     // Remove the map when destroying component
     if (!this.map) return
@@ -256,24 +281,23 @@ export default {
   },
   methods: {
     async handleDeeplink(url) {
+      const vehiclesStore = useVehiclesStore()
+      const agenciesStore = useAgenciesStore()
       let vehicleData
       try {
         const { data } = await this.$axios.get(url)
         vehicleData = data.data
-      } catch (error) {
+      } catch {
         // Vehicle probably doesn't exist, load the map normally without a pre-selected vehicle
         // TODO: Warn user (with toast?)
         return
       }
 
-      this.$store.commit('vehicles/setSelection', vehicleData)
-      this.$store.dispatch(
-        'agencies/setSelectionById',
-        vehicleData.properties.agencyId,
-      )
+      vehiclesStore.setSelection(vehicleData)
+      agenciesStore.setSelectionById(vehicleData.properties.agencyId)
 
       if (!vehicleData.properties.isActive) {
-        this.$store.commit('vehicles/setWarning', 'vehicleInactive')
+        vehiclesStore.setWarning('vehicleInactive')
       }
 
       this.selectVehicle(vehicleData)
@@ -332,15 +356,16 @@ export default {
 
       // Add map events
       this.map.on('click', this.getMapLayerId(agency.slug), (e) => {
+        const vehiclesStore = useVehiclesStore()
         // Since Mapbox serialize object properties, we have to find the vehicle from the original data
-        const originalVehicle = this.$store.getters['vehicles/getVehicleById']({
+        const originalVehicle = vehiclesStore.getVehicleById({
           agencySlug: agency.slug,
           vehicleId: e.features[0].id,
         })
 
         if (!originalVehicle) return
 
-        this.$store.dispatch('vehicles/setSelectionAndAgency', originalVehicle)
+        vehiclesStore.setSelectionAndAgency(originalVehicle)
         this.selectVehicle(originalVehicle)
       })
 
@@ -509,7 +534,7 @@ export default {
         this.map
           .getSource('tt-shape-source')
           .setData(
-            `${process.env.backendHost}/v2/agencies/${this.selectedAgency.slug}/shapes/${vehicle.properties.trip.shapeId}`,
+            `${this.backendHost}/v2/agencies/${this.selectedAgency.slug}/shapes/${vehicle.properties.trip.shapeId}`,
           )
 
         const routeColor = (
@@ -595,9 +620,7 @@ export default {
       )
 
       if (nextFeature && !inCurrent) {
-        this.nextRegion = this.$store.state.regions.data[
-          nextFeature.properties.slug
-        ] || {
+        this.nextRegion = this.regionsData[nextFeature.properties.slug] || {
           slug: nextFeature.properties.slug,
           name: nextFeature.properties.name,
         }

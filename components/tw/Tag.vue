@@ -7,7 +7,7 @@
     v-else
     ref="tag"
     class="tw:group tw:inline-flex tw:items-center tw:gap-1 tw:whitespace-nowrap tw:rounded tw:px-2 tw:py-1 tw:text-sm tw:md:text-base"
-    :title="tag.description ?? false"
+    :title="tag.description || undefined"
     :style="{
       backgroundColor: darkMode ? tag.dark_color : tag.color,
       color: darkMode ? tag.dark_text_color : tag.text_color,
@@ -20,6 +20,8 @@
 
 <script>
 import { v4 as uuidv4 } from 'uuid'
+import { useAppStore } from '~/stores/app'
+import { useTagsStore } from '~/stores/tags'
 
 export default {
   props: {
@@ -39,10 +41,10 @@ export default {
   }),
   computed: {
     darkMode() {
-      return this.$store.state.app.darkMode
+      return useAppStore().darkMode
     },
     tag() {
-      return this.$store.state.tags.data[this.tagId] ?? {}
+      return useTagsStore().data[this.tagId] ?? {}
     },
     removeRightPadidng() {
       return this.small && !this.tag.short_label

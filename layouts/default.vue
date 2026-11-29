@@ -1,7 +1,7 @@
 <template>
   <div
     class="tt-app tw:relative tw:flex tw:font-sans tw:leading-normal tw:dark:text-white"
-    :data-theme="[settingsDarkMode && 'dark']"
+    :data-theme="settingsDarkMode ? 'dark' : undefined"
   >
     <div
       class="tw:relative tw:flex tw:min-h-dvh tw:max-w-full tw:shrink tw:grow tw:basis-auto tw:flex-col"
@@ -9,7 +9,7 @@
       <TwTopAppBar />
       <TwNavigationRail />
       <main
-        class="tw:mt-16 tw:flex tw:max-w-full tw:shrink-0 tw:grow tw:basis-auto tw:p-0 tw:md:ml-20 tw:md:mt-0"
+        class="tw:mt-16 tw:flex tw:max-w-full tw:shrink-0 tw:grow tw:basis-auto tw:p-0 tw:md:mt-0 tw:md:ml-20"
         :class="[dataIsLoaded && 'tw:mb-16 tw:md:mb-0']"
       >
         <div class="tw:relative tw:max-w-full tw:shrink tw:grow tw:basis-auto">
@@ -17,7 +17,7 @@
           <TwRegionSwitcher />
           <SettingsDrawer />
           <TwAlertDrawer />
-          <nuxt />
+          <slot />
         </div>
       </main>
 
@@ -36,23 +36,22 @@ import {
   mdiViewGrid,
 } from '@mdi/js'
 import { urlBase64ToUint8Array } from '@/utils/push'
+import { useAppStore } from '~/stores/app'
+import { useSettingsStore } from '~/stores/settings'
+import { useRegionsStore } from '~/stores/regions'
+import { useAlertsStore } from '~/stores/alerts'
+import { useLinksStore } from '~/stores/links'
+import { useTagsStore } from '~/stores/tags'
+import { useCarriageTypesStore } from '~/stores/carriageTypes'
 
 export default {
-  data: () => ({
-    loading: false,
-    regionSwitcher: false,
-    mdiCog,
-    mdiFolderUpload,
-    mdiMap,
-    mdiMenuDown,
-    mdiTable,
-    mdiViewGrid,
-    workbox: null,
-  }),
-  head() {
-    return {
-      ...this.$nuxtI18nHead({ addSeoAttributes: true }),
+  setup() {
+    const i18nHead = useLocaleHead({ seo: true })
+    useHead(() => ({
+      htmlAttrs: i18nHead.value.htmlAttrs,
+      link: i18nHead.value.link,
       meta: [
+        ...(i18nHead.value.meta || []),
         {
           name: 'theme-color',
           content: '#00639a',
@@ -64,82 +63,85 @@ export default {
           media: '(prefers-color-scheme: dark)',
         },
       ],
-    }
+    }))
   },
+  data: () => ({
+    loading: false,
+    regionSwitcher: false,
+    mdiCog,
+    mdiFolderUpload,
+    mdiMap,
+    mdiMenuDown,
+    mdiTable,
+    mdiViewGrid,
+  }),
   computed: {
     hasAlert() {
-      return this.$store.getters['alerts/getCurrentAlert']
+      return useAlertsStore().getCurrentAlert
     },
     dataIsLoaded() {
-      return this.$store.state.app.dataIsLoaded
+      return useAppStore().dataIsLoaded
     },
     region() {
-      return (
-        this.$route.params.region || this.$store.state.settings.currentRegion
-      )
+      return this.$route.params.region || useSettingsStore().currentRegion
     },
     regionName() {
-      return this.$store.state.regions.data[this.region]?.name
+      return useRegionsStore().data[this.region]?.name
     },
     settingsAutoRefresh() {
-      return this.$store.state.settings.autoRefresh
+      return useSettingsStore().autoRefresh
     },
     settingsDarkMode() {
-      const setting = this.$store.state.settings.theme
+      const setting = useSettingsStore().theme
       if (setting === 'system') {
-        return window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (typeof window !== 'undefined' && window.matchMedia) {
+          return window.matchMedia('(prefers-color-scheme: dark)').matches
+        }
+        return false
       }
 
       if (setting === 'dark') return true
       return false
     },
     settingsLang() {
-      return this.$store.state.settings.lang
+      return useSettingsStore().lang
     },
     settingsLaunch() {
-      return this.$store.state.settings.launch
+      return useSettingsStore().launch
     },
     settingsPushSubscriptionUuid() {
-      return this.$store.state.settings.pushSubscriptionUuid
+      return useSettingsStore().pushSubscriptionUuid
     },
     updateAvailable() {
-      return this.$store.state.app.updateAvailable
+      return useAppStore().updateAvailable
     },
     settingsView() {
-      return this.$store.state.app.settingsView
+      return useAppStore().settingsView
     },
     updatePending() {
-      return this.$store.state.app.updatePending
+      return useAppStore().updatePending
     },
     regionSwitcherVisible() {
-      return this.$store.state.app.regionSwitcherVisible
+      return useAppStore().regionSwitcherVisible
     },
   },
   watch: {
     settingsDarkMode(newVal) {
-      this.$store.commit('app/set', {
-        key: 'darkMode',
-        value: newVal,
-      })
+      useAppStore().set('darkMode', newVal)
     },
   },
   mounted() {
+    const appStore = useAppStore()
+    const settingsStore = useSettingsStore()
+
     // Set language only if defined
     if (this.settingsLang) this.$i18n.setLocale(this.settingsLang)
-
-    // this.handleWorkboxEvents()
 
     // Install prompt
     window.addEventListener('beforeinstallprompt', (event) => {
       event.preventDefault()
-      this.$store.commit('app/set', {
-        key: 'installPrompt',
-        value: event,
-      })
-      this.$store.commit('app/set', {
-        key: 'canInstall',
-        value: true,
-      })
+      appStore.set('installPrompt', event)
+      appStore.set('canInstall', true)
     })
 
     // Update push subscription
@@ -148,54 +150,25 @@ export default {
     }
 
     // Check for dark mode
-    const darkModeSetting = this.$store.state.settings.theme
+    const darkModeSetting = settingsStore.theme
     let isDarkMode = false
     if (darkModeSetting === 'system') {
       isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches
     }
 
     if (darkModeSetting === 'dark') isDarkMode = true
-    this.$store.commit('app/set', {
-      key: 'darkMode',
-      value: isDarkMode,
-    })
+    appStore.set('darkMode', isDarkMode)
 
     // Import links and tag data
-    this.$store.dispatch('links/getAll')
-    this.$store.dispatch('tags/getAll')
-    this.$store.dispatch('carriageTypes/getAll')
+    useLinksStore().getAll()
+    useTagsStore().getAll()
+    useCarriageTypesStore().getAll()
   },
   methods: {
-    async handleWorkboxEvents() {
-      // Workbox update
-      this.workbox = await window.$workbox
-
-      if (!this.workbox) {
-        return
-      }
-
-      // Occurs when the user accepts the update and the new SW is ready to take control
-      this.workbox.addEventListener('controlling', () => {
-        window.location.reload()
-      })
-
-      // The new SW is installing but is waiting for activation
-      this.workbox.addEventListener('waiting', (event) => {
-        this.$store.commit('app/set', {
-          key: 'updateAvailable',
-          value: true,
-        })
-      })
-    },
-    installUpdate() {
-      this.$store.commit('app/set', {
-        key: 'updatePending',
-        value: true,
-      })
-
-      this.workbox.messageSkipWaiting()
-    },
     async verifyNotificationSubscriptionStatus() {
+      const settingsStore = useSettingsStore()
+      const config = useRuntimeConfig().public
+
       try {
         await Notification.requestPermission()
 
@@ -203,7 +176,7 @@ export default {
 
         const pushSubscription = await registration.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(process.env.vapidKey),
+          applicationServerKey: urlBase64ToUint8Array(config.vapidKey),
         })
 
         const { data } = await this.$axios.post('/push/profile/verify', {
@@ -212,19 +185,13 @@ export default {
           isFrench: this.$i18n.locale === 'fr',
         })
 
-        this.$store.commit('settings/set', {
-          setting: 'pushSubscriptionUuid',
-          value: data.data.uuid,
-        })
-      } catch (error) {
-        this.$store.commit('settings/set', {
-          setting: 'pushSubscriptionUuid',
-          value: undefined,
-        })
+        settingsStore.set('pushSubscriptionUuid', data.data.uuid)
+      } catch {
+        settingsStore.set('pushSubscriptionUuid', undefined)
       }
     },
     switchLanguage(lang) {
-      this.$store.commit('settings/set', { setting: 'lang', value: lang })
+      useSettingsStore().set('lang', lang)
     },
   },
 }

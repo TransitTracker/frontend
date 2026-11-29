@@ -49,7 +49,8 @@
 export default {
   props: {
     value: {
-      required: true,
+      required: false,
+      default: '',
     },
     placeholder: {
       type: String,
@@ -71,6 +72,7 @@ export default {
       default: null,
     },
   },
+  emits: ['input', 'text-cleared'],
   computed: {
     backgroundClasses() {
       switch (this.color) {

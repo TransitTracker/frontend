@@ -8,7 +8,7 @@
       withIconRight && 'tw:gap-2 tw:pl-6 tw:pr-4',
       !withIcon && !withIconRight && 'tw:px-6',
     ]"
-    @click="$emit('click')"
+    @click="$emit('click', $event)"
   >
     <div
       class="tw:absolute tw:inset-0 tw:h-full tw:w-full tw:rounded-full tw:bg-transparent tw:transition-colors"
@@ -42,6 +42,7 @@ export default {
       default: 'button',
     },
   },
+  emits: ['click'],
   computed: {
     buttonClasses() {
       switch (this.color) {

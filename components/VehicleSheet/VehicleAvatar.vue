@@ -48,6 +48,8 @@
 </template>
 <script>
 import { mdiBus, mdiSubway, mdiFerry, mdiTrain, mdiTram } from '@mdi/js'
+import { useAgenciesStore } from '~/stores/agencies'
+import { useVehiclesStore } from '~/stores/vehicles'
 
 export default {
   data: () => ({
@@ -61,10 +63,10 @@ export default {
   }),
   computed: {
     agency() {
-      return this.$store.state.agencies.selection ?? {}
+      return useAgenciesStore().selection ?? {}
     },
     vehicle() {
-      return this.$store.state.vehicles.selection ?? {}
+      return useVehiclesStore().selection ?? {}
     },
   },
 }

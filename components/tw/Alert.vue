@@ -15,11 +15,11 @@
         </p>
       </div>
       <TwTextButton :color="buttonColor" @click="openDialog = true">
-        {{ $t('open') }}
+        {{ t('open') }}
       </TwTextButton>
       <TwStandardIconButton
         v-if="alert.canBeClosed"
-        :title="$t('close')"
+        :title="t('close')"
         :color="buttonColor"
         class="tw:hidden tw:md:flex"
         @click="markAsRead"
@@ -51,11 +51,11 @@
       <template #footer>
         <div class="tw:flex tw:justify-between">
           <TwTextButton type="submit" @click="markAsRead">
-            {{ $t('close') }}
+            {{ t('close') }}
           </TwTextButton>
           <form method="dialog">
             <TwTextButton value="cancel">
-              {{ $t('onlyClose') }}
+              {{ t('onlyClose') }}
             </TwTextButton>
           </form>
         </div>
@@ -66,15 +66,24 @@
 
 <script>
 import { mdiClose } from '@mdi/js'
+import { useAlertsStore } from '~/stores/alerts'
+import { useSettingsStore } from '~/stores/settings'
+
 export default {
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    return { t }
+  },
   data: () => ({
     openDialog: false,
-    backendHost: process.env.backendHost,
     mdiClose,
   }),
   computed: {
+    backendHost() {
+      return useRuntimeConfig().public.backendHost
+    },
     alert() {
-      return this.$store.getters['alerts/getCurrentAlert']
+      return useAlertsStore().getCurrentAlert
     },
     alertClasses() {
       if (this.alert.color === 'error') {
@@ -105,13 +114,11 @@ export default {
   },
   methods: {
     markAsRead() {
-      const value = [...this.$store.state.settings.readAlerts]
+      const settingsStore = useSettingsStore()
+      const value = [...settingsStore.readAlerts]
       value.push(this.alert.id)
 
-      this.$store.commit('settings/set', {
-        setting: 'readAlerts',
-        value,
-      })
+      settingsStore.set('readAlerts', value)
     },
   },
 }

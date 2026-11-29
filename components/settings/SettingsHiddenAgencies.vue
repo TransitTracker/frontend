@@ -1,18 +1,18 @@
 <template>
   <div>
-    <p class="tw:mb-2 tw:text-sm">{{ $t('completeDesc') }}</p>
+    <p class="tw:mb-2 tw:text-sm">{{ t('completeDesc') }}</p>
     <TwChip
-      :icon="mdiEyeCheck"
       v-if="hiddenAgencies.length"
-      @click.native="makeAllVisible"
+      :icon="mdiEyeCheck"
       class="tw:mb-2"
+      @click="makeAllVisible"
     >
-      {{ $t('makeAllAgenciesVisible') }}
+      {{ t('makeAllAgenciesVisible') }}
     </TwChip>
     <TwDetails
-      class="tw:mt-2"
       v-for="region in regions"
       :key="region.slug"
+      class="tw:mt-2"
       :open="region.slug === currentRegion"
     >
       <template #summary>
@@ -35,14 +35,17 @@
             class="tw:text-sm tw:text-neutral-variant-30 tw:dark:text-neutral-variant-80"
           >
             {{
-              $tc(
+              t(
                 'hiddenAgenciesCount',
+                {
+                  count: region.agencies.filter(({ slug }) =>
+                    hiddenAgencies.includes(slug),
+                  ).length,
+                  total: region.agencies.length,
+                },
                 region.agencies.filter(({ slug }) =>
                   hiddenAgencies.includes(slug),
                 ).length,
-                {
-                  total: region.agencies.length,
-                },
               )
             }}
           </small>
@@ -78,8 +81,14 @@
 <script>
 import { mdiBus, mdiTram, mdiTrain, mdiEyeCheck } from '@mdi/js'
 import { vehicleTypes as vehicleTypesEnum } from '~/utils/enums'
+import { useRegionsStore } from '~/stores/regions'
+import { useSettingsStore } from '~/stores/settings'
 
 export default {
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    return { t }
+  },
   data: () => ({
     mdiEyeCheck,
     // TODO: Update backend to enum
@@ -92,13 +101,13 @@ export default {
   }),
   computed: {
     currentRegion() {
-      return this.$store.state.settings.currentRegion
+      return useSettingsStore().currentRegion
     },
     hiddenAgencies() {
-      return this.$store.state.settings.hiddenAgencies
+      return useSettingsStore().hiddenAgencies
     },
     regions() {
-      return Object.values(this.$store.state.regions.data).map((region) => ({
+      return Object.values(useRegionsStore().data).map((region) => ({
         ...region,
         agencies: region.agencies.filter(({ isArchived }) => !isArchived),
       }))
@@ -106,10 +115,10 @@ export default {
   },
   methods: {
     toggleAgency(agency) {
-      this.$store.dispatch('settings/toggleAgency', agency)
+      useSettingsStore().toggleAgency(agency)
     },
     makeAllVisible() {
-      this.$store.dispatch('settings/makeAllAgenciesVisible')
+      useSettingsStore().makeAllAgenciesVisible()
     },
   },
 }

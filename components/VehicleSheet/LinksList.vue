@@ -10,10 +10,12 @@
 </template>
 
 <script>
+import { useVehiclesStore } from '~/stores/vehicles'
+
 export default {
   computed: {
     vehicle() {
-      return this.$store.state.vehicles.selection
+      return useVehiclesStore().selection
     },
   },
 }

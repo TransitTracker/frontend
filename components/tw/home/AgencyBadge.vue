@@ -24,7 +24,7 @@
     <p
       class="tw:mb-0! tw:mt-1 tw:text-xs tw:text-neutral-variant-30 tw:dark:text-neutral-variant-80"
     >
-      {{ $tc('landing.vehicles', vehicleCounts[agency.slug] || 0) }}
+      {{ t('landing.vehicles', vehicleCounts[agency.slug] || 0) }}
       <span v-if="timestamp">&bull;</span>
       <TwTimeAgo v-if="timestamp" :timestamp="timestamp" />
     </p>
@@ -34,7 +34,7 @@
     >
       <TwIcon
         v-if="!agency.license.isDownloadable"
-        :title="$t('notDownloadable')"
+        :title="t('notDownloadable')"
         :path="mdiDownloadOff"
         class="tw:size-4! tw:shrink-0 tw:inline tw:mr-1"
       />
@@ -61,6 +61,7 @@
 <script>
 import { mdiOpenInNew, mdiDownloadOff } from '@mdi/js'
 import { vehicleTypes as vehicleTypesEnum } from '~/utils/enums'
+import { useVehiclesStore } from '~/stores/vehicles'
 
 export default {
   props: {
@@ -74,6 +75,10 @@ export default {
       default: 0,
     },
   },
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    return { t }
+  },
   data: () => ({
     mdiOpenInNew,
     mdiDownloadOff,
@@ -81,7 +86,7 @@ export default {
   }),
   computed: {
     vehicleCounts() {
-      return this.$store.getters['vehicles/counts']
+      return useVehiclesStore().counts
     },
     isLoading() {
       if (this.agency.slug in this.vehicleCounts) return false

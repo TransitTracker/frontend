@@ -18,19 +18,19 @@
         v-if="query && query.code"
         class="tw:mb-3 tw:inline-flex tw:items-center tw:rounded-full tw:bg-primary-90/50 tw:px-3 tw:py-1 tw:text-xs tw:font-medium tw:text-primary-30 tw:dark:bg-primary-30/40 tw:dark:text-primary-80"
       >
-        {{ $t('errorCode') }}: {{ query.code }}
+        {{ t('errorCode') }}: {{ query.code }}
       </div>
 
       <h1
         class="tw:font-heading tw:text-2xl tw:font-bold tw:tracking-tight tw:text-neutral-10 tw:dark:text-neutral-90 tw:md:text-3xl"
       >
-        {{ $t('title') }}
+        {{ t('title') }}
       </h1>
 
       <p
         class="tw:mt-3 tw:max-w-md tw:text-sm tw:leading-relaxed tw:text-neutral-variant-30 tw:dark:text-neutral-variant-80 tw:md:text-base"
       >
-        {{ $t('description') }}
+        {{ t('description') }}
       </p>
 
       <div
@@ -42,7 +42,7 @@
           @click="retry"
         >
           <TwIcon :path="mdiRefresh" />
-          {{ $t('retry') }}
+          {{ t('retry') }}
         </TwFilledButton>
 
         <TwFilledButton
@@ -55,7 +55,7 @@
           class="tw:w-full tw:justify-center tw:sm:w-auto"
         >
           <TwIcon :path="mdiOpenInNew" />
-          {{ $t('statusPage') }}
+          {{ t('statusPage') }}
         </TwFilledButton>
       </div>
     </div>
@@ -66,18 +66,22 @@
 import { mdiServerNetworkOff, mdiRefresh, mdiOpenInNew } from '@mdi/js'
 
 export default {
-  asyncData: ({ query }) => {
-    return { query: query || {} }
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    useHead(() => ({
+      title: t('title'),
+    }))
+    return { t }
   },
   data: () => ({
     mdiServerNetworkOff,
     mdiRefresh,
     mdiOpenInNew,
   }),
-  head() {
-    return {
-      title: this.$t('title'),
-    }
+  computed: {
+    query() {
+      return this.$route.query || {}
+    },
   },
   methods: {
     retry() {

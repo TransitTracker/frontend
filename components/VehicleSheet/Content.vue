@@ -18,7 +18,7 @@
     <h3
       class="tw:text-sm tw:font-medium tw:leading-5 tw:text-neutral-10 tw:dark:text-neutral-90"
     >
-      {{ $t('trip') }}
+      {{ t('trip') }}
     </h3>
     <VehicleSheetRouteIndicator
       v-if="vehicle.properties.route.shortName"
@@ -42,7 +42,7 @@
         <h3
           class="tw:text-sm tw:font-medium tw:leading-5 tw:text-neutral-10 tw:dark:text-neutral-90"
         >
-          {{ $t('relatedTrips') }}
+          {{ t('relatedTrips') }}
         </h3>
       </template>
       <VehicleSheetTripsList :is-open="isTripsOpen" />
@@ -54,7 +54,7 @@
     <h3
       class="tw:text-sm tw:font-medium tw:leading-5 tw:text-neutral-10 tw:dark:text-neutral-90"
     >
-      {{ $t('vehicle') }}
+      {{ t('vehicle') }}
     </h3>
     <VehicleSheetPropertiesList :vehicle="vehicle" group="vehicle" />
 
@@ -71,11 +71,15 @@
         <h3
           class="tw:text-sm tw:font-medium tw:leading-5 tw:text-neutral-10 tw:dark:text-neutral-90"
         >
-          {{ $t('carriageDetails') }}
+          {{ t('carriageDetails') }}
           <br />
           <small>
             {{
-              $tc('carriageQuantity', vehicle.properties.carriageDetails.length)
+              t(
+                'carriageQuantity',
+                { count: vehicle.properties.carriageDetails.length },
+                vehicle.properties.carriageDetails.length,
+              )
             }}
           </small>
         </h3>
@@ -96,7 +100,7 @@
         <h3
           class="tw:text-sm tw:font-medium tw:leading-5 tw:text-neutral-10 tw:dark:text-neutral-90"
         >
-          {{ $t('externalLinks') }}
+          {{ t('externalLinks') }}
         </h3>
       </template>
       <VehicleSheetLinksList class="tw:mt-4" />
@@ -112,6 +116,7 @@ import {
   mdiTimelineTextOutline,
   mdiTrainCarPassenger,
 } from '@mdi/js'
+import { useAgenciesStore } from '~/stores/agencies'
 
 export default {
   props: {
@@ -119,6 +124,10 @@ export default {
       type: Object,
       required: true,
     },
+  },
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    return { t }
   },
   data: () => ({
     isTripsOpen: false,
@@ -128,7 +137,7 @@ export default {
   }),
   computed: {
     agency() {
-      return this.$store.state.agencies.selection ?? {}
+      return useAgenciesStore().selection ?? {}
     },
   },
 }

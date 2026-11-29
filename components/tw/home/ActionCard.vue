@@ -105,12 +105,13 @@ export default {
       default: 'div',
     },
   },
+  emits: ['click'],
   data: () => ({
     mdiArrowRight,
   }),
   computed: {
     tagComponent() {
-      if (this.to) return 'NuxtLink'
+      if (this.to) return resolveComponent('NuxtLink')
       if (this.href) return 'a'
       return this.tag || 'div'
     },

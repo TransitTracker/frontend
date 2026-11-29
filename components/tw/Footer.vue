@@ -19,15 +19,15 @@
           Transit&nbsp;Tracker
         </b>
         <p class="tw:text-sm">
-          {{ $t('brandSlogan') }}
+          {{ t('brandSlogan') }}
         </p>
       </div>
     </div>
     <div class="tw:flex tw:items-center tw:justify-center">
       <svg
         v-if="isEnglish"
-        :aria-labelledby="$t('8years')"
-        :title="$t('8years')"
+        :aria-labelledby="t('8years')"
+        :title="t('8years')"
         xmlns="http://www.w3.org/2000/svg"
         xmlns:xlink="http://www.w3.org/1999/xlink"
         fill="none"
@@ -116,8 +116,8 @@
       </svg>
       <svg
         v-else
-        :aria-labelledby="$t('8years')"
-        :title="$t('8years')"
+        :aria-labelledby="t('8years')"
+        :title="t('8years')"
         xmlns="http://www.w3.org/2000/svg"
         xmlns:xlink="http://www.w3.org/1999/xlink"
         fill="none"
@@ -210,8 +210,8 @@
     >
       <p class="tw:text-sm">{{ version }}</p>
       <TwStandardIconButton
-        :aria-labelledby="$t('github')"
-        :title="$t('github')"
+        :aria-labelledby="t('github')"
+        :title="t('github')"
         tag="a"
         target="_blank"
         rel="noopener noreferrer"
@@ -220,8 +220,8 @@
         <TwIcon :path="mdiGithub" />
       </TwStandardIconButton>
       <TwStandardIconButton
-        :aria-labelledby="$t('about')"
-        :title="$t('about')"
+        :aria-labelledby="t('about')"
+        :title="t('about')"
         @click="openAbout"
       >
         <TwIcon :path="mdiInformation" />
@@ -232,15 +232,20 @@
 
 <script>
 import { mdiGithub, mdiInformation } from '@mdi/js'
+import { useAppStore } from '~/stores/app'
 
 export default {
+  setup() {
+    const { t } = useI18n({ useScope: 'local' })
+    return { t }
+  },
   data: () => ({
     mdiGithub,
     mdiInformation,
   }),
   computed: {
     version() {
-      return process.env.version
+      return useRuntimeConfig().public.version
     },
     isEnglish() {
       return this.$i18n.locale === 'en'
@@ -248,10 +253,7 @@ export default {
   },
   methods: {
     openAbout() {
-      this.$store.commit('app/set', {
-        key: 'settingsView',
-        value: 'about',
-      })
+      useAppStore().set('settingsView', 'about')
     },
   },
 }

@@ -5,7 +5,6 @@
     :href="href"
     :target="href ? '_blank' : undefined"
     :rel="href ? 'noopener noreferrer' : undefined"
-    tag="button"
     class="tw:group tw:relative tw:flex tw:aspect-square tw:w-full tw:shrink-0 tw:flex-col tw:items-start tw:justify-between tw:overflow-hidden tw:rounded-[1.75rem] tw:bg-secondary-90 tw:p-5 tw:text-left tw:text-secondary-10 tw:no-underline tw:transition-all tw:duration-300 tw:ease-standard-effects tw:hover:shadow-md tw:focus:outline-3 tw:focus:outline-offset-2 tw:focus:outline-secondary-40 tw:dark:bg-secondary-30 tw:dark:text-secondary-90 tw:dark:focus:outline-secondary-80"
     :class="[
       size === 'lg'
@@ -87,7 +86,7 @@ export default {
   }),
   computed: {
     tagComponent() {
-      if (this.to) return 'NuxtLink'
+      if (this.to) return resolveComponent('NuxtLink')
       if (this.href) return 'a'
       return 'button'
     },
