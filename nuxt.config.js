@@ -167,7 +167,6 @@ export default {
       theme_color: '#9acbfa',
       lang: 'en-CA',
       dir: 'ltr',
-      orientation: 'natural',
       categories: ['navigation', 'productivity', 'utilities'],
     },
     meta: {
