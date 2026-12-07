@@ -3,6 +3,7 @@ import { useRegionsStore } from '~/stores/regions'
 
 definePageMeta({
   middleware: 'load-data',
+  fullHeight: true,
 })
 
 const { t } = useI18n({ useScope: 'local' })
@@ -24,8 +25,10 @@ useHead(() => {
 </script>
 
 <template>
-  <div class="tt-map-container tw:bg-neutral-99 tw:dark:bg-neutral-10">
-    <div id="tt-map" class="no-twp"></div>
+  <div
+    class="tt-map-container tw:relative tw:min-h-0 tw:w-full tw:min-w-0 tw:flex-1 tw:overflow-hidden tw:bg-neutral-99 tw:dark:bg-neutral-10"
+  >
+    <div id="tt-map" class="no-twp tw:h-full tw:w-full"></div>
     <div
       class="tw:pointer-events-none tw:absolute tw:top-4 tw:left-1/2 tw:z-10 tw:-translate-x-1/2"
     >
@@ -56,6 +59,31 @@ useHead(() => {
         </div>
       </transition>
     </div>
+    <div class="tw:absolute tw:top-4 tw:right-4 tw:z-10">
+      <button
+        type="button"
+        :aria-label="t('satelliteView')"
+        :aria-pressed="satelliteMode"
+        :title="t('satelliteView')"
+        class="tw:group tw:relative tw:flex tw:h-10 tw:w-10 tw:cursor-pointer tw:items-center tw:justify-center tw:overflow-hidden tw:rounded-xl tw:shadow-[0_1px_3px_0_rgba(0,0,0,0.3),0_4px_8px_3px_rgba(0,0,0,0.15)] tw:transition-colors tw:duration-200 tw:focus:outline-hidden"
+        :class="
+          satelliteMode
+            ? 'tw:bg-primary-90 tw:text-primary-10 tw:dark:bg-primary-30 tw:dark:text-primary-90'
+            : 'tw:bg-neutral-96 tw:text-neutral-variant-30 tw:dark:bg-neutral-17 tw:dark:text-neutral-variant-80'
+        "
+        @click="toggleSatellite"
+      >
+        <div
+          class="tw:pointer-events-none tw:absolute tw:inset-0 tw:transition-colors tw:duration-200"
+          :class="
+            satelliteMode
+              ? 'tw:group-hover:bg-primary-10/8 tw:group-focus-visible:bg-primary-10/12 tw:dark:group-hover:bg-primary-90/8 tw:dark:group-focus-visible:bg-primary-90/12'
+              : 'tw:group-hover:bg-neutral-variant-30/8 tw:group-focus-visible:bg-neutral-variant-30/12 tw:dark:group-hover:bg-neutral-variant-80/8 tw:dark:group-focus-visible:bg-neutral-variant-80/12'
+          "
+        />
+        <TwIcon :path="mdiSatelliteVariant" class="tw:relative tw:h-6 tw:w-6" />
+      </button>
+    </div>
     <VehicleSheet v-if="selectedVehicle.id" :vehicle="selectedVehicle" />
     <VehicleSheetEmptyState v-else />
     <div
@@ -81,12 +109,13 @@ useHead(() => {
 </template>
 
 <script>
-import { mdiCity, mdiNavigation } from '@mdi/js'
+import { mdiCity, mdiNavigation, mdiSatelliteVariant } from '@mdi/js'
 import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import { useAgenciesStore } from '~/stores/agencies'
 import { useAppStore } from '~/stores/app'
 import { useRegionsStore } from '~/stores/regions'
+import { useSettingsStore } from '~/stores/settings'
 import { useVehiclesStore } from '~/stores/vehicles'
 
 const defaultGeojsonShapeData = {
@@ -100,10 +129,11 @@ export default {
   data: () => ({
     mdiCity,
     mdiNavigation,
+    mdiSatelliteVariant,
     map: null,
     mapReady: false,
     mapStyleReady: false,
-    baseSources: [],
+    baseSources: {},
     baseLayers: [],
     popup: null,
     nextRegion: null,
@@ -114,6 +144,7 @@ export default {
       return {
         dark: config.mapboxStyleDark,
         light: config.mapboxStyleLight,
+        satellite: config.mapboxStyleSatellite,
       }
     },
     mapAccessToken() {
@@ -140,6 +171,9 @@ export default {
     },
     darkMode() {
       return useAppStore().darkMode
+    },
+    satelliteMode() {
+      return useSettingsStore().mapSatellite
     },
     features() {
       return useVehiclesStore().features
@@ -225,7 +259,29 @@ export default {
     darkMode(value) {
       if (!this.mapReady) return
 
+      if (this.satelliteMode) {
+        if (this.map.getStyle()?.imports?.some((imp) => imp.id === 'basemap')) {
+          this.map.setConfigProperty(
+            'basemap',
+            'lightPreset',
+            value ? 'night' : 'day',
+          )
+        }
+        return
+      }
+
       this.switchBaseStyle(value ? this.mapStyle.dark : this.mapStyle.light)
+    },
+    satelliteMode(value) {
+      if (!this.mapReady) return
+
+      if (value) {
+        this.switchBaseStyle(this.mapStyle.satellite)
+      } else {
+        this.switchBaseStyle(
+          this.darkMode ? this.mapStyle.dark : this.mapStyle.light,
+        )
+      }
     },
     features: {
       deep: true,
@@ -340,6 +396,9 @@ export default {
             ['get', 'type', ['get', 'vehicle']],
           ],
         },
+        paint: {
+          'icon-emissive-strength': 1,
+        },
       })
       this.map.addLayer({
         id: `tt-circles-${agency.slug}`,
@@ -351,6 +410,7 @@ export default {
           'circle-stroke-color': agency.textColor,
           'circle-stroke-width': 0.5,
           'circle-color': agency.color,
+          'circle-emissive-strength': 1,
         },
       })
 
@@ -378,9 +438,15 @@ export default {
       })
     },
     createMap() {
+      const style = this.satelliteMode
+        ? this.mapStyle.satellite
+        : this.darkMode
+          ? this.mapStyle.dark
+          : this.mapStyle.light
+
       this.map = new mapboxgl.Map({
         container: 'tt-map',
-        style: this.darkMode ? this.mapStyle.dark : this.mapStyle.light,
+        style,
         bounds: this.currentRegion.mapBox || [
           [-85.9, 41.5],
           [-66.7, 49.7],
@@ -409,17 +475,31 @@ export default {
       this.map.on('move', this.checkNextRegion)
       this.map.on('moveend', this.checkNextRegion)
 
-      this.map.on('styledata', () => {
+      this.map.on('style.load', () => {
         this.mapStyleReady = true
 
-        // After a base style change (light to dark, dark to light)
+        if (
+          this.satelliteMode &&
+          this.map.getStyle()?.imports?.some((imp) => imp.id === 'basemap')
+        ) {
+          this.map.setConfigProperty(
+            'basemap',
+            'lightPreset',
+            this.darkMode ? 'night' : 'day',
+          )
+        }
+
+        // After a base style change (light to dark, dark to light, satellite)
         // Add the previous layers
         this.baseLayers.forEach((layer) => {
           // If the layer is still there, don't change it
           if (this.map.getLayer(layer.id)) return
 
           // If the source isn't there anymore, add it
-          if (!this.map.getSource(layer.source)) {
+          if (
+            !this.map.getSource(layer.source) &&
+            this.baseSources[layer.source]
+          ) {
             this.map.addSource(layer.source, {
               type: 'geojson',
               data: this.baseSources[layer.source],
@@ -429,7 +509,7 @@ export default {
           this.map.addLayer(layer)
         })
 
-        this.baseSources = []
+        this.baseSources = {}
         this.baseLayers = []
       })
 
@@ -454,6 +534,7 @@ export default {
           paint: {
             'line-color': '#000000',
             'line-width': 3,
+            'line-emissive-strength': 1,
           },
         })
         this.map.addLayer({
@@ -467,6 +548,7 @@ export default {
             'circle-radius': 5,
             'circle-stroke-color': '#ffffff',
             'circle-stroke-width': 2,
+            'circle-emissive-strength': 1,
           },
         })
 
@@ -576,27 +658,34 @@ export default {
         .setDOMContent(this.$refs.mapPopup)
         .addTo(this.map)
     },
+    toggleSatellite() {
+      useSettingsStore().set('mapSatellite', !this.satelliteMode)
+    },
     switchBaseStyle(to) {
+      if (!to) return
+
       // Changing the base style will remove existing layers
       // Save them and add them after the style change
-      this.map
-        .getStyle()
-        .layers.filter(({ id }) => {
-          return id.includes('tt-')
-        })
+      this.baseLayers = []
+      this.baseSources = {}
+
+      const style = this.map.getStyle()
+      ;(style?.layers || [])
+        .filter(({ id }) => id.startsWith('tt-'))
         .forEach((layer) => {
           this.baseLayers.push(layer)
         })
 
-      this.baseLayers
-        .map(({ source }) => {
-          return source
-        })
-        .forEach((sourceId) => {
-          this.baseSources[sourceId] = this.map.getSource(sourceId)._data
-        })
+      new Set(
+        this.baseLayers.map(({ source }) => source).filter(Boolean),
+      ).forEach((sourceId) => {
+        const source = this.map.getSource(sourceId)
+        if (source && '_data' in source) {
+          this.baseSources[sourceId] = source._data
+        }
+      })
 
-      this.map.setStyle(to)
+      this.map.setStyle(to, { diff: false })
     },
     checkNextRegion() {
       if (
@@ -635,36 +724,21 @@ export default {
 <i18n>
 {
   "en": {
-    "switchToRegion": "Switch to {region}"
+    "switchToRegion": "Switch to {region}",
+    "satelliteView": "Satellite view"
   },
   "fr": {
-    "switchToRegion": "Basculer vers {region}"
+    "switchToRegion": "Basculer vers {region}",
+    "satelliteView": "Vue satellite"
   }
 }
 </i18n>
 
 <style>
-/* TODO: remove height of alert if present */
-#tt-map {
-  height: 100dvh;
-  width: 100%;
-}
-.tt-map-container {
-  position: relative;
-  height: 100dvh;
-  width: 100%;
-}
 @media (width < 48rem) {
   .mapboxgl-ctrl-bottom-left,
   .mapboxgl-ctrl-bottom-right {
     margin-bottom: calc(var(--tw-spacing) * 22) !important;
-  }
-  .tt-map-container {
-    height: calc(100dvh - 8rem);
-    overflow: hidden;
-  }
-  #tt-map {
-    height: 100%;
   }
 }
 @media (width >= 48rem) {

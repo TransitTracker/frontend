@@ -63,6 +63,7 @@ export default defineNuxtConfig({
       mapboxAccessToken: process.env.MAPBOX_ACCESS_TOKEN || '',
       mapboxStyleDark: process.env.MAPBOX_STYLE_DARK || '',
       mapboxStyleLight: process.env.MAPBOX_STYLE_LIGHT || '',
+      mapboxStyleSatellite: process.env.MAPBOX_STYLE_SATELLITE || '',
       backendHost: process.env.BACKEND_HOST || 'http://backend.test',
       wsKey: process.env.WS_KEY || 'tt-ws',
       wsHost: process.env.WS_HOST || 'localhost',

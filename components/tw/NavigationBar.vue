@@ -1,9 +1,9 @@
 <template>
   <nav
-    class="tw:fixed tw:bottom-0 tw:z-10 tw:w-full tw:bg-neutral-99 tw:text-sm tw:font-medium tw:leading-4 tw:tracking-wider tw:dark:bg-neutral-10 tw:md:left-0 tw:md:top-0 tw:md:mt-16 tw:md:hidden tw:md:h-full tw:md:w-20"
+    class="tw:fixed tw:bottom-0 tw:z-10 tw:h-16 tw:w-full tw:bg-neutral-99 tw:text-sm tw:font-medium tw:leading-4 tw:tracking-wider tw:dark:bg-neutral-10 tw:md:left-0 tw:md:top-0 tw:md:mt-16 tw:md:hidden tw:md:h-full tw:md:w-20"
   >
     <ul
-      class="tw:flex tw:list-none tw:items-center tw:justify-around tw:gap-x-2 tw:bg-primary-40/12 tw:py-1 tw:pl-0! tw:dark:bg-primary-80/12 tw:md:h-full tw:md:flex-col tw:md:justify-center tw:md:gap-y-3 tw:md:py-0"
+      class="tw:flex tw:h-full tw:list-none tw:items-center tw:justify-around tw:gap-x-2 tw:bg-primary-40/12 tw:py-1 tw:pl-0! tw:dark:bg-primary-80/12 tw:md:flex-col tw:md:justify-center tw:md:gap-y-3 tw:md:py-0"
     >
       <TwNavigationBarButton
         :to="$localePath(`/regions/${region}/`)"

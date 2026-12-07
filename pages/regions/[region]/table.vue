@@ -3,6 +3,7 @@ import { useRegionsStore } from '~/stores/regions'
 
 definePageMeta({
   middleware: 'load-data',
+  fullHeight: true,
 })
 
 const { t } = useI18n({ useScope: 'local' })
@@ -25,10 +26,10 @@ useHead(() => {
 
 <template>
   <div
-    class="tw:flex tw:h-full tw:flex-col tw:bg-neutral-99 tw:dark:bg-[#1e1e1e]"
+    class="tw:isolate tw:flex tw:min-h-0 tw:w-full tw:min-w-0 tw:flex-1 tw:flex-col tw:overflow-hidden tw:bg-neutral-99 tw:dark:bg-[#1e1e1e]"
   >
     <div
-      class="tw:flex tw:items-center tw:justify-between tw:gap-x-2 tw:px-4 tw:py-2"
+      class="tw:flex tw:shrink-0 tw:items-center tw:justify-between tw:gap-x-2 tw:px-4 tw:py-2"
     >
       <div
         class="tw:flex tw:flex-wrap tw:gap-2 tw:text-sm tw:font-medium tw:leading-5 tw:text-neutral-variant-30 tw:dark:text-neutral-variant-80"
@@ -71,7 +72,7 @@ useHead(() => {
       <div class="tw:min-h-0 tw:flex-1 tw:overflow-auto">
         <table class="tw:w-full tw:border-collapse tw:text-left tw:text-sm">
           <thead
-            class="tw:sticky tw:top-0 tw:z-10 tw:bg-neutral-99 tw:text-xs tw:font-medium tw:text-neutral-variant-30 tw:shadow-[0_1px_0_0_#e0e0e0] tw:dark:bg-[#1e1e1e] tw:dark:text-neutral-variant-80 tw:dark:shadow-[0_1px_0_0_rgba(255,255,255,0.12)]"
+            class="tw:sticky tw:top-0 tw:z-20 tw:bg-neutral-99 tw:text-xs tw:font-medium tw:text-neutral-variant-30 tw:shadow-[0_1px_0_0_#e0e0e0] tw:dark:bg-[#1e1e1e] tw:dark:text-neutral-variant-80 tw:dark:shadow-[0_1px_0_0_rgba(255,255,255,0.12)]"
           >
             <tr>
               <th
@@ -158,7 +159,7 @@ useHead(() => {
                   <div
                     v-if="filterModal === column.value"
                     ref="filterPopover"
-                    class="tw:absolute tw:top-full tw:z-20 tw:-ml-4 tw:rounded-b-lg tw:bg-neutral-variant-90 tw:p-2 tw:shadow-md tw:dark:bg-neutral-variant-30"
+                    class="tw:absolute tw:top-full tw:z-30 tw:-ml-4 tw:rounded-b-lg tw:bg-neutral-variant-90 tw:p-2 tw:shadow-md tw:dark:bg-neutral-variant-30"
                     @click.stop
                   >
                     <TwSelect

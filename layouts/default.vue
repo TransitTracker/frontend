@@ -4,15 +4,32 @@
     :data-theme="settingsDarkMode ? 'dark' : undefined"
   >
     <div
-      class="tw:relative tw:flex tw:min-h-dvh tw:max-w-full tw:shrink tw:grow tw:basis-auto tw:flex-col"
+      class="tw:relative tw:flex tw:max-w-full tw:flex-col"
+      :class="[
+        $route.meta.fullHeight
+          ? 'tw:h-dvh tw:min-w-0 tw:flex-1 tw:overflow-hidden'
+          : 'tw:min-h-dvh tw:shrink tw:grow tw:basis-auto',
+      ]"
     >
       <TwTopAppBar />
       <TwNavigationRail />
       <main
-        class="tw:mt-16 tw:flex tw:max-w-full tw:shrink-0 tw:grow tw:basis-auto tw:p-0 tw:md:mt-0 tw:md:ml-20"
-        :class="[dataIsLoaded && 'tw:mb-16 tw:md:mb-0']"
+        class="tw:mt-16 tw:flex tw:max-w-full tw:p-0 tw:md:mt-0 tw:md:ml-20"
+        :class="[
+          dataIsLoaded && 'tw:mb-16 tw:md:mb-0',
+          $route.meta.fullHeight
+            ? 'tw:min-h-0 tw:min-w-0 tw:flex-1 tw:overflow-hidden'
+            : 'tw:shrink-0 tw:grow tw:basis-auto',
+        ]"
       >
-        <div class="tw:relative tw:max-w-full tw:shrink tw:grow tw:basis-auto">
+        <div
+          class="tw:relative tw:max-w-full"
+          :class="[
+            $route.meta.fullHeight
+              ? 'tw:flex tw:min-h-0 tw:min-w-0 tw:flex-1 tw:flex-col'
+              : 'tw:shrink tw:grow tw:basis-auto',
+          ]"
+        >
           <TwAlert />
           <TwRegionSwitcher />
           <SettingsDrawer />

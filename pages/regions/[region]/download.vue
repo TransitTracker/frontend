@@ -1,6 +1,7 @@
 <script setup>
 definePageMeta({
   middleware: 'load-data',
+  fullHeight: true,
 })
 
 const { t } = useI18n({ useScope: 'local' })
@@ -11,9 +12,9 @@ useHead(() => ({
 
 <template>
   <div
-    class="tw:flex tw:min-h-screen tw:flex-col tw:bg-neutral-99 tw:dark:bg-neutral-10"
+    class="tw:flex tw:min-h-0 tw:w-full tw:min-w-0 tw:flex-1 tw:flex-col tw:overflow-y-auto tw:bg-neutral-99 tw:dark:bg-neutral-10"
   >
-    <div class="tw:container tw:mx-auto tw:p-4">
+    <div class="tw:container tw:mx-auto tw:shrink-0 tw:p-4">
       <h1
         class="tw:font-heading tw:text-3xl tw:leading-9 tw:md:text-5xl tw:lg:text-6xl tw:md:leading-14 tw:lg:leading-16"
       >
@@ -200,7 +201,7 @@ useHead(() => ({
       </div>
     </div>
     <div class="tw:grow"></div>
-    <div class="tw:container tw:mx-auto tw:md:px-4">
+    <div class="tw:container tw:mx-auto tw:shrink-0 tw:md:px-4">
       <div
         class="tw:rounded-t-xl tw:bg-neutral-90 tw:p-4 tw:dark:bg-neutral-20 tw:md:p-6"
       >

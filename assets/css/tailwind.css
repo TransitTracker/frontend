@@ -214,3 +214,10 @@ details > summary::marker,
 details > summary::-webkit-details-marker {
   display: none;
 }
+
+@layer base {
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}

@@ -17,6 +17,7 @@ export const useSettingsStore = defineStore('settings', {
     launch: 'no',
     lang: null,
     theme: 'system',
+    mapSatellite: false,
     pushSubscriptionUuid: null,
     selectedTableColumns: [...DEFAULT_TABLE_COLUMNS],
     tableGroupBy: 'properties.agencyId',

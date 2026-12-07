@@ -1,13 +1,17 @@
 <template>
-  <figure v-if="alert" class="tw:w-full tw:py-2" :class="[alertClasses]">
+  <figure
+    v-if="alert"
+    class="tw:w-full tw:shrink-0 tw:py-2"
+    :class="[alertClasses]"
+  >
     <div
       class="tw:container tw:mx-auto tw:flex tw:items-center tw:gap-4 tw:px-4"
     >
       <TwIcon :path="alert.icon" class="tw:shrink-0" />
       <div class="tw:grow">
-        <figcaption class="tw:leading-6 tw:tracking-wide">
+        <div class="tw:leading-6 tw:tracking-wide">
           {{ alert.title }}
-        </figcaption>
+        </div>
         <p
           class="tw:mb-0! tw:overflow-hidden tw:text-ellipsis tw:text-sm tw:leading-5 tw:tracking-wide"
         >
